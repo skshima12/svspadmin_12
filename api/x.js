@@ -13,6 +13,7 @@ const H = {
   'control': () => import('./_lib/h/control.js'),
   'special': () => import('./_lib/h/special.js'),
   'autoann': () => import('./_lib/h/autoann.js'),
+  'material': () => import('./_lib/h/material.js'),
 };
 export default async function handler(req, res) {
   const load = H[String((req.query || {}).r || '')];

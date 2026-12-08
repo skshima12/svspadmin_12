@@ -86,6 +86,10 @@
     {
       "source": "/api/autoann",
       "destination": "/api/x?r=autoann"
+    },
+    {
+      "source": "/api/material",
+      "destination": "/api/x?r=material"
     }
   ]
 }

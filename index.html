@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head>
-<meta name="robots" content="noindex,nofollow,noarchive"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Admin Panel - Swami Vivekanand Study Point</title><meta name="theme-color" content="#0B0E15"><meta name="description" content="Swami Vivekanand Study Point admin panel."><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pro.css"><script src="/api/config"></script><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script><script src="config.js"></script><script defer src="nav.js"></script><script src="quiz-parser.js"></script><script src="ts.js"></script>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Admin Panel - Swami Vivekananda Study Point</title><meta name="theme-color" content="#0B0E15"><meta name="description" content="Swami Vivekananda Study Point admin panel."><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pro.css"><script src="/api/config"></script><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script><script src="config.js"></script><script defer src="nav.js"></script><script src="quiz-parser.js"></script><script src="ts.js"></script>
 <style>
 .admin{max-width:1180px}
 .atabs{position:sticky;top:calc(56px + var(--safe-t));z-index:15;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
@@ -100,9 +100,9 @@ html.tg .abody{padding-bottom:calc(40px + var(--tg-safe-area-inset-bottom,0px))}
 .qe-hint{font-size:11.5px;color:var(--muted);margin:2px 0 8px}
 </style></head>
 <body><div class="admin">
-<header class="topbar"><button class="icon-btn adm-menu" id="admMenu" type="button" aria-label="Open menu"></button><div class="brand"><img src="icons/logo-96.png" width="30" height="30" alt="SK" onerror="this.onerror=null;this.src='icons/icon-192.png'"><span id="admTitle">Swami Vivekanand Study Point · Admin</span></div><div style="display:flex;gap:8px"><button class="icon-btn" id="admInstall" type="button" aria-label="Install app" title="Install app" style="display:none;font-size:17px">📲</button><button class="icon-btn sk-theme-toggle" type="button" onclick="toggleTheme()" aria-label="Theme"></button><button class="icon-btn" type="button" onclick="location.href='index.html'" aria-label="Open website">🏠</button></div></header>
+<header class="topbar"><button class="icon-btn adm-menu" id="admMenu" type="button" aria-label="Open menu"></button><div class="brand"><img src="icons/logo-96.png" width="30" height="30" alt="" onerror="this.onerror=null;this.src='icons/icon-192.png'"><span id="admTitle">Swami Vivekananda Study Point · Admin</span></div><div style="display:flex;gap:8px"><button class="icon-btn" id="admInstall" type="button" aria-label="Install app" title="Install app" style="display:none;font-size:17px">📲</button><button class="icon-btn sk-theme-toggle" type="button" onclick="toggleTheme()" aria-label="Theme"></button></div></header>
 
-<div id="login" class="login-page" style="min-height:calc(100vh - 90px);min-height:calc(100dvh - 90px)"><div class="login-card"><img src="icons/icon-512.png" alt=""><h1>Admin Panel</h1><p>Enter admin password</p><form id="adminLogin"><div class="field"><input id="apw" type="password" required placeholder="Admin password" autocomplete="current-password"></div><div class="field" id="codeRow" style="display:none"><input id="acode" inputmode="numeric" maxlength="6" placeholder="6-digit code from Telegram" autocomplete="one-time-code"></div><label id="trustRow" style="display:none;font-size:12.5px;text-align:left;margin:4px 0 10px"><input type="checkbox" id="atrust"> Trust this device for 30 days</label><button class="primary">Login</button></form></div></div>
+<div id="login" class="login-page" style="min-height:calc(100vh - 90px);min-height:calc(100dvh - 90px)"><div class="login-card"><img src="icons/icon-512.png" alt=""><h1>Admin Panel</h1><p>Swami Vivekananda Study Point</p><p>Developed by Satendra Kumar</p><form id="adminLogin"><div class="field"><input id="apw" type="password" required placeholder="Admin password" autocomplete="current-password"></div><div class="field" id="codeRow" style="display:none"><input id="acode" inputmode="numeric" maxlength="6" placeholder="6-digit code from Telegram" autocomplete="one-time-code"></div><label id="trustRow" style="display:none;font-size:12.5px;text-align:left;margin:4px 0 10px"><input type="checkbox" id="atrust"> Trust this device for 30 days</label><button class="primary">Login</button></form></div></div>
 
 <div id="panel" style="display:none">
 <nav class="atabs" id="atabs" aria-label="Admin sections"></nav>
@@ -110,8 +110,8 @@ html.tg .abody{padding-bottom:calc(40px + var(--tg-safe-area-inset-bottom,0px))}
 
 <div class="admin-section active" id="sec-dashboard">
   <div class="dash-grid" id="dashGrid"></div>
-  <div class="page-card"><h2>Quick actions</h2><div class="quick-actions"><button class="primary" type="button" data-go="modapks"></button><button class="primary" type="button" data-go="modsites"></button><button class="secondary" type="button" data-go="chat"></button></div></div>
-  <div class="page-card"><h2>Security status</h2><p class="sec-note" id="secStatus"></p></div>
+  <div class="page-card"><h2>Quick actions</h2><div class="quick-actions"><button class="primary" type="button" data-go="material">Add study material</button><button class="primary" type="button" data-go="tests">Upload tests</button><button class="secondary" type="button" data-go="announce">Announcements</button></div></div>
+  <div class="page-card"><h2>Security status</h2><p class="sec-note" id="secStatus"></p><p class="sec-note">Developed by Satendra Kumar</p><button class="secondary" id="dashboardLogout" type="button">Log out</button></div>
 </div>
 
 <div class="admin-section" id="sec-users"><div class="page-card"><h2>Users</h2><div class="toolbar"><input class="search" id="userSearch" placeholder="Search by name or ID…"></div><div id="users" class="admin-list"></div></div></div>
@@ -145,7 +145,7 @@ html.tg .abody{padding-bottom:calc(40px + var(--tg-safe-area-inset-bottom,0px))}
 <div class="field" id="bkSubCatF" hidden><label>Default subcategory</label><select id="bkSubCat"></select></div>
 <div class="field"><label>Time for the whole quiz (minutes)</label><input id="bkDur" type="number" inputmode="numeric" min="1" max="600" placeholder="e.g. 10, 30, 60"><div class="dur-chips" data-for="bkDur"><button type="button" data-v="1">1 min</button><button type="button" data-v="10">10 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">60 min</button></div><div class="field-hint">Leave empty for the default (1 minute per question).</div></div>
 <div class="field"><label style="display:flex;gap:8px;align-items:center"><input id="bkReplace" type="checkbox" style="width:auto" checked> Replace existing chapters</label></div>
-<label class="bk-drop" id="bkDrop"><input id="bkFiles" type="file" multiple hidden><span class="bk-drop-ic">📂</span><b>Choose files</b></label>
+<label class="bk-drop" id="bkDrop"><input id="bkFiles" type="file" accept=".json,.html,.htm,.php,.js,.txt,.md,.csv,.tsv" multiple hidden><span class="bk-drop-ic">📂</span><b>Choose files</b></label><p class="field-hint">HTML and PHP question files are imported as text. Hindi and English stay as uploaded; nothing is translated.</p>
 <div id="bkList" class="bk-list"></div>
 <div id="bkProg" class="bk-prog" hidden><i></i></div>
 <div class="bk-actions"><button class="primary" id="bkGo" type="submit" disabled>⬆ Upload all</button><button class="secondary" id="bkClear" type="button" disabled>Clear list</button></div>
@@ -157,7 +157,7 @@ html.tg .abody{padding-bottom:calc(40px + var(--tg-safe-area-inset-bottom,0px))}
 <div class="field"><label>Chapter name *</label><input id="tsChap" required maxlength="90"></div>
 <div class="field"><label>Time for the whole quiz (minutes)</label><input id="tsDur" type="number" inputmode="numeric" min="1" max="600" placeholder="e.g. 10, 30, 60"><div class="dur-chips" data-for="tsDur"><button type="button" data-v="1">1 min</button><button type="button" data-v="10">10 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">60 min</button></div><div class="field-hint">Leave empty for the default (1 minute per question).</div></div>
 <div class="field"><label>Questions file * (JSON / HTML / PHP / JS / TXT / CSV)</label><input id="tsFile" type="file" accept=".json,.html,.htm,.php,.js,.txt,.md,.csv,.tsv,application/json,text/*"></div>
-<div class="field"><label>Paste questions (optional)</label><textarea id="tsPaste" rows="4"></textarea></div>
+<p class="field-hint">Hindi and English question text is kept as uploaded. PHP and JavaScript in a file are never run.</p><div class="field"><label>Paste questions (optional)</label><textarea id="tsPaste" rows="4"></textarea></div>
 <div class="field"><label>Answer numbering</label><select id="tsBase"><option value="auto">Auto detect</option><option value="1">Starts from 1</option><option value="0">Starts from 0</option></select></div>
 <div id="tsPrev" style="grid-column:1/-1"></div>
 <button class="primary" id="tsSave" type="submit" disabled>Upload Test</button><button class="secondary" id="tsCancel" type="button" hidden>Edit cancel</button>
@@ -246,17 +246,20 @@ document.addEventListener("DOMContentLoaded",function(){
 
 themeInit();
 const $=id=>document.getElementById(id);
-const TABS=[["dashboard","Dashboard","home"],["users","Users","users"],["tests","Test Series","test"],["reports","Reports","flag"],["modapks","Mod APKs","android"],["modsites","BOOKS","book"],["courses","Courses","book"],["enroll","Enrollments","enrolled"],["activity","Daily Activity","calendar"],["chat","Chat","chat"],["banners","Banners","image"],["analysis","Analysis","chart"],["settings","Settings","settings"]].concat(window.SK_PRO?SK_PRO.tabs:[]);
+const TABS=[["dashboard","Dashboard","home"],["users","Students","users"],["tests","Test Series","test"],["reports","Reports","flag"],["modapks","Mod APKs","android"],["modsites","BOOKS","book"],["courses","Courses","book"],["enroll","Enrollments","enrolled"],["activity","Daily Activity","calendar"],["chat","Chat","chat"],["banners","Banners","image"],["analysis","Analysis","chart"],["settings","Settings","settings"]].concat(window.SK_PRO?SK_PRO.tabs:[]);
 let users={},chatMeta={},ratingData={},activeUid=null,chatRef=null,chatHandler=null,chatsReady=false,typingT=0;
 
 /* ---------- static icons ---------- */
-$("atabs").innerHTML=TABS.map(([k,l,i])=>`<button class="atab${k==="dashboard"?" active":""}" data-tab="${k}" type="button">${icon(i,17)}<span>${l}</span>${k==="chat"?'<i class="tab-badge" id="chatBadge" hidden>0</i>':k==="reports"?'<i class="tab-badge" id="repBadge" hidden>0</i>':""}</button>`).join("");
+const CORE_TABS=["dashboard","users","courses","material","tests","announce","security"];
+const navTab=([k,l,i])=>`<button class="atab${k==="dashboard"?" active":""}" data-tab="${k}" type="button">${icon(i,17)}<span>${l}</span>${k==="chat"?'<i class="tab-badge" id="chatBadge" hidden>0</i>':k==="reports"?'<i class="tab-badge" id="repBadge" hidden>0</i>':""}</button>`;
+const byKey=Object.fromEntries(TABS.map(t=>[t[0],t]));
+$("atabs").innerHTML='<div class="sv-main-tabs">'+CORE_TABS.map(k=>navTab(byKey[k])).join("")+'</div><details class="sv-more" id="svMore"><summary class="atab">'+icon("menu",17)+'<span>More tools</span></summary><div class="sv-extra-tabs">'+TABS.filter(([k])=>!CORE_TABS.includes(k)).map(navTab).join("")+'</div></details>';
 $("emptyIco").innerHTML=icon("chat",34);
 $("admMenu").innerHTML=icon("menu",20);
-$("admBar").innerHTML=[["dashboard","Home","home"],["users","Users","users"],["tests","Tests","test"],["chat","Chat","chat"],["more","More","menu"]].map(([k,l,i])=>`<button type="button" data-tab="${k}" class="${k==="dashboard"?"active":""}">${icon(i,20)}<span>${l}</span>${k==="chat"?'<i class="tab-badge" id="chatBadge2" hidden>0</i>':""}</button>`).join("");
+$("admBar").innerHTML=[["dashboard","Home","home"],["users","Users","users"],["tests","Tests","test"],["material","PDFs","book"],["more","More","menu"]].map(([k,l,i])=>`<button type="button" data-tab="${k}" class="${k==="dashboard"?"active":""}">${icon(i,20)}<span>${l}</span>${k==="chat"?'<i class="tab-badge" id="chatBadge2" hidden>0</i>':""}</button>`).join("");
 $("admMenu").onclick=()=>admDrawer(!document.documentElement.classList.contains("adm-drawer"));
 $("admOv").onclick=()=>admDrawer(false);
-$("admBar").onclick=e=>{const b=e.target.closest("button[data-tab]");if(!b)return;if(b.dataset.tab==="more")admDrawer(true);else setTab(b.dataset.tab)};
+$("admBar").onclick=e=>{const b=e.target.closest("button[data-tab]");if(!b)return;if(b.dataset.tab==="more"){admDrawer(true);$("svMore").open=true}else setTab(b.dataset.tab)};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")admDrawer(false)});
 $("adminSend").innerHTML=icon("send",17);
 $("delChat").innerHTML=icon("trash",17);
@@ -264,11 +267,12 @@ $("logoutBtn").innerHTML=icon("logout",17)+" Logout";
 $("siU").innerHTML=icon("users",20);$("siC").innerHTML=icon("chat",20);$("siR").innerHTML=icon("star",20);
 
 const TAB_NAME=Object.fromEntries(TABS.map(x=>[x[0],x[1]]));
-function admDrawer(open){document.documentElement.classList.toggle("adm-drawer",!!open)}
+function admDrawer(open){document.documentElement.classList.toggle("adm-drawer",!!open);$("admMenu").setAttribute("aria-expanded",String(!!open))}
 function setTab(t){
+  if(!Object.hasOwn(TAB_NAME,t))return;
   if(window._lazyLoad)_lazyLoad(t);
-  admDrawer(false);$("admTitle").textContent=t==="dashboard"?"Swami Vivekanand Study Point · Admin":(TAB_NAME[t]||"Admin");
-  document.querySelectorAll(".adm-bar button").forEach(x=>x.classList.toggle("active",x.dataset.tab===t||(x.dataset.tab==="more"&&!["dashboard","users","tests","chat"].includes(t))));
+  admDrawer(false);$("admTitle").textContent=t==="dashboard"?"Swami Vivekananda Study Point · Admin":(TAB_NAME[t]||"Admin");
+  document.querySelectorAll(".adm-bar button").forEach(x=>x.classList.toggle("active",x.dataset.tab===t||(x.dataset.tab==="more"&&!["dashboard","users","tests","material"].includes(t))));
   scrollTo(0,0);
   if(t==="dashboard")try{renderDash()}catch(e){}
   if(t==="activity"&&typeof renderActivity==="function")setTimeout(()=>{try{renderActivity()}catch(e){}},0);
@@ -319,6 +323,7 @@ $("adminLogin").onsubmit=async e=>{
   btn.disabled=false;
 };
 $("logoutBtn").onclick=adminLogout;
+$("dashboardLogout").onclick=adminLogout;
 let expT=null;
 function watchExpiry(){clearInterval(expT);expT=setInterval(async()=>{try{const r=await fetch("/api/me",{credentials:"same-origin"});if(r.status===401||r.status===403){toast("Session ended — please log in again","error");clearInterval(expT);setTimeout(()=>location.replace("/"),1500)}}catch(e){}},45000)}
 
@@ -329,11 +334,11 @@ function openAdmin(){
   startUsers();
   // heavy parts start only after the panel is visible (chats = every conversation, ratings = every rating)
   const lazy={reports:0,chat:0,banners:0,analysis:0,settings:0,courses:0,enroll:0,modapks:0,modsites:0,tests:0};
-  const load={reports:()=>repLoad(),chat:()=>startChats(),banners:()=>safe(()=>renderBanners()),analysis:()=>loadRatings(),settings:()=>safe(()=>loadSettings()),courses:()=>safe(()=>loadCourses()),enroll:()=>safe(()=>loadEnroll()),tests:()=>tsLoad(),modapks:()=>modLoad("modApks"),modsites:()=>modLoad("modSites")};
+  const load={reports:()=>repLoad(),chat:()=>startChats(),banners:()=>safe(()=>renderBanners()),analysis:()=>loadRatings(),settings:()=>safe(()=>Promise.all([loadSettings(),loadJoinPopup()])),courses:()=>safe(()=>loadCourses()),enroll:()=>safe(()=>loadEnroll()),tests:()=>tsLoad(),modapks:()=>modLoad("modApks"),modsites:()=>modLoad("modSites")};
   if(window.SK_PRO)SK_PRO.register(lazy,load);
   window._lazyLoad=t=>{if(lazy[t]===0){lazy[t]=1;load[t]()}};
-  watchExpiry();renderDash();setTimeout(()=>{_lazyLoad("chat");_lazyLoad("modapks");_lazyLoad("modsites");_lazyLoad("tests");loadJoinPopup()},1800);                 // unread badge / new-message alerts
-  setTimeout(()=>{["settings","banners","analysis"].forEach(_lazyLoad)},4000);
+  watchExpiry();renderDash();
+  _lazyLoad("tests");
 }
 
 /* ---------- Users (live) ---------- */
@@ -687,12 +692,10 @@ const modData={modApks:{},modSites:{},tests:{}};
 function renderDash(){
   if(!$("dashGrid"))return;
   const today=skYmd(),all=Object.values(users);
-  const came=all.filter(u=>cameOn(u,today)).length,fresh=all.filter(u=>u.firstSeen&&skYmd(new Date(u.firstSeen))===today).length;
-  const unread=Object.entries(chatMeta).filter(([,c])=>isUnread(c)).length;
+  const fresh=all.filter(u=>u.firstSeen&&skYmd(new Date(u.firstSeen))===today).length;
   const live=o=>Object.values(o).filter(x=>x.active!==false).length;
-  const cards=[["users","users","Total users",all.length],["activity","calendar","Visited today",came],["users","user","New today",fresh],["chat","chat","Unread chats",unread],["tests","test","Tests",live(modData.tests)],["modapks","android","Mod APKs",live(modData.modApks)],["modsites","book","BOOKS",live(modData.modSites)]];
+  const cards=[["users","users","Students",all.length],["users","user","New today",fresh],["tests","test","Published tests",live(modData.tests)]];
   $("dashGrid").innerHTML=cards.map(([t,i,l,n])=>`<div class="stat" data-go="${t}"><div class="si">${icon(i,20)}</div><div><b>${n}</b><small>${l}</small></div></div>`).join("");
-  document.querySelectorAll("[data-go]").forEach(b=>{if(b.tagName==="BUTTON"&&!b.dataset.ok){b.dataset.ok=1;const m={modapks:["plus","Add Mod APK"],modsites:["plus","Add Book"],chat:["chat","Open chats"]}[b.dataset.go];if(m)b.innerHTML=icon(m[0],16)+" "+m[1]}});
   const exp=+sessionStorage.getItem("sk_admin_exp")||0,left=Math.max(0,Math.round((exp-Date.now())/60000));
   $("secStatus").innerHTML="🔐 Admin login is verified on the server (the password is not stored in the browser or database).<br>⏱️ Session expires in "+(left>=60?Math.floor(left/60)+" hours "+left%60+" min":left+" min")+".<br>🚫 5 wrong attempts lock the login for 15 minutes and send a Telegram alert.";
 }
@@ -1282,11 +1285,11 @@ $("bkForm").onsubmit=async e=>{
 /* ---------- Telegram join popup settings (settings/joinPopup/main) ---------- */
 async function loadJoinPopup(){
   const s=await safe(()=>testDb.ref("settings/joinPopup/main").once("value"),null,10000),v=(s&&s.val())||{};
-  $("jpOn").checked=v.enabled!==false;$("jpUrl").value=v.url||"https://t.me/disha_online_classes_free_pdf";$("jpTitle").value=v.title||"";$("jpText").value=v.text||"";
+  $("jpOn").checked=v.enabled===true;$("jpUrl").value=v.url||"";$("jpTitle").value=v.title||"";$("jpText").value=v.text||"";
 }
 $("jpForm").onsubmit=async e=>{
   e.preventDefault();const url=safeUrl($("jpUrl").value);
-  if(!url)return toast("Enter a valid Telegram link","error");
+  if(!url&&$("jpOn").checked)return toast("Enter a valid Telegram link","error");
   try{await withTimeout(testDb.ref("settings/joinPopup/main").set({enabled:$("jpOn").checked,url,title:$("jpTitle").value.trim().slice(0,60),text:$("jpText").value.trim().slice(0,160)}),8000);try{SKData.clear()}catch(x){}toast("Popup saved ✓")}
   catch(err){toast("Could not save","error")}
 };

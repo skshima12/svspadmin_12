@@ -1,4 +1,4 @@
-/* Swami Vivekanand Study Point — shared UI helpers (icons, nav, drawer, install, admin-message popup) */
+/* Swami Vivekananda Study Point — shared UI helpers (icons, nav, drawer, install, admin-message popup) */
 const ICONS={
  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  book:'<path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',
@@ -58,7 +58,7 @@ function doLogout(){
 function openSocial(url){openExternal(url)}
 async function openShare(){
   const url=await shareUrl();
-  if(navigator.share&&!window.IN_TG){try{await navigator.share({title:"Swami Vivekanand Study Point",text:"Swami Vivekanand Study Point - Free Education Material",url})}catch(e){}}
+  if(navigator.share&&!window.IN_TG){try{await navigator.share({title:"Swami Vivekananda Study Point",text:"Swami Vivekananda Study Point - Free Education Material",url})}catch(e){}}
   else{try{await navigator.clipboard?.writeText(url)}catch(e){}toast("Website link copied")}
 }
 function setupInstall(){
@@ -81,7 +81,7 @@ function requireLogin(){if(!isLoggedIn()){location.replace("signup.html");return
 function requireApp(){return requireLogin()}
 function openSheet(id){document.getElementById(id)?.classList.add("open")}
 function closeSheet(id){document.getElementById(id)?.classList.remove("open")}
-function openSocialMenu(){openSocial(INSTAGRAM_URL)}
+function openSocialMenu(){if(INSTAGRAM_URL)openSocial(INSTAGRAM_URL)}
 /* ---- Error capture v2: JS errors, promise rejections, failed scripts/CSS, failed /api calls, breadcrumbs, auto-heal ---- */
 const _origFetch=window.fetch.bind(window);
 let _unloading=false;
@@ -231,7 +231,7 @@ function askConfirm(title,text,okLabel,opts){
 /* ---- v2.2: Telegram join popup (home: respects the quiet period; profile: opts.force shows it on every open) ---- */
 function skJoinPopup(opts){
   opts=opts||{};
-  const K="sk_join",DEF={enabled:true,url:"https://t.me/disha_online_classes_free_pdf",title:"Join us on Telegram",text:"Join our Telegram channel for free PDFs, notes and the latest updates."};
+  const K="sk_join",DEF={enabled:false,url:"",title:"Join us on Telegram",text:"Join our Telegram channel for free PDFs, notes and the latest updates."};
   let st={};try{st=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
   const quiet=st.a==="join"?30*864e5:st.a==="ignore"?864e5:0;
   if(!opts.force&&quiet&&Date.now()-st.t<quiet)return;

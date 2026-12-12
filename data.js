@@ -1,4 +1,4 @@
-/* Swami Vivekanand Study Point — fast data layer (no Firebase SDK needed).
+/* Swami Vivekananda Study Point — fast data layer (no Firebase SDK needed).
    Courses / PDFs / banners are read over plain HTTPS (REST) and cached in localStorage
    (stale-while-revalidate): 2nd visit onwards pages paint instantly from cache while
    fresh data is fetched quietly in the background. */

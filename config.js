@@ -1,4 +1,4 @@
-/* Swami Vivekanand Study Point ADMIN configuration  —  NO secrets in this file.
+/* Swami Vivekananda Study Point ADMIN configuration  —  NO secrets in this file.
    Firebase web config comes from Vercel Environment Variables through /api/config.
    Admin rights come from the server login (HttpOnly cookie) + a Firebase custom token (claim admin:true). */
 const firebaseConfig = window.__SK_CONFIG || {};
@@ -32,18 +32,14 @@ document.addEventListener("DOMContentLoaded", initFirebase);
 
 const APP_LOGO = "icons/icon-192.png";
 const LOGO_SM = "icons/logo-96.png";
-const INSTAGRAM_URL = "https://www.instagram.com/pr_r_kharwar/";
-const TELEGRAM_URL = "https://t.me/Unknownboy01112";
-const WHATSAPP_NUMBER = "919153417231";
+const INSTAGRAM_URL = "";
+const TELEGRAM_URL = "";
+const WHATSAPP_NUMBER = "";
 const WHATSAPP_TEXT = "HELLO SIR";
-const WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029Vb8HmPi8V0tqX1Ojz61U";
-const TELEGRAM_GROUP = "https://t.me/disha_online_classes_free_pdf";
+const WHATSAPP_CHANNEL = "";
+const TELEGRAM_GROUP = "";
 
-const DEFAULT_BATCHES = {
-  "1": {name:"Khazana Batch",access:"free",icon:"🏆",image:"https://i.ibb.co/7tJkXSRJ/IMG-20260820-221756-560.jpg",description:"Morning Batch - Complete Study Material"},
-  "2": {name:"Disha Online Classes",access:"free",icon:"🌟",image:"https://i.ibb.co/pBGDQq8m/1771220242-10th-batch.webp",description:"Evening Batch - Expert Guidance"},
-  "3": {name:"Target Board",access:"free",icon:"🎯",image:"https://i.ibb.co/KcDw1wwN/IMG-20260820-222646-987.jpg",description:"Weekend Batch - Board Exam Preparation"}
-};
+const DEFAULT_BATCHES = {};
 
 const CATEGORIES = {science:"Science",math:"Mathematics",hindi:"Hindi",sanskrit:"Sanskrit",sst:"Social Studies"};
 const CATEGORY_ICONS = {science:"🔬",math:"📐",hindi:"📝",sanskrit:"🕉️",sst:"🌍"};

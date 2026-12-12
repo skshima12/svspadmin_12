@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Swami Vivekanand Study Point Admin",
+  "name": "Swami Vivekananda Study Point Admin",
   "short_name": "SV Admin",
-  "description": "Swami Vivekanand Study Point - Admin Panel",
+  "description": "Swami Vivekananda Study Point - Admin Panel",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

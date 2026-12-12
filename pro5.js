@@ -11,7 +11,7 @@
   const css = document.createElement('style');
   css.textContent = '.mt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.mt-chip{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:20px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer}.mt-chip small{color:var(--muted);font-weight:500;margin-left:4px}.mt-chip.on{background:var(--brand-grad);color:#fff;border-color:transparent}.mt-chip.on small{color:#fff;opacity:.85}.mt-chip.add{border-style:dashed;color:var(--brand1)}' +
     '.mt-l{display:block;font-size:12px;color:var(--muted);margin:10px 0 0}.mt-l input,.mt-l textarea,.mt-l select,.mt-in{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit;font-size:13px}.mt-l textarea{min-height:90px;resize:vertical}' +
-    '.mt-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.mt-types{display:flex;gap:8px;margin-top:6px}.mt-types .mt-chip{flex:1;text-align:center}.mt-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.mt-two{grid-template-columns:1fr}}' +
+    '.mt-more{flex:1}.mt-more summary{display:block;list-style:none;cursor:pointer}.mt-more summary::after{content:" ▾"}.mt-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.mt-types{display:flex;gap:8px;margin-top:6px}.mt-types .mt-chip{flex:1;text-align:center}.mt-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.mt-two{grid-template-columns:1fr}}' +
     '.mt-th{width:84px;height:47px;border-radius:8px;object-fit:cover;background:var(--surface);flex:none}.mt-ic{width:84px;height:47px;border-radius:8px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}.mt-prev{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}.mt-prev img{width:112px;height:63px;object-fit:cover;border-radius:8px}' +
     '.mt-row{display:flex;gap:10px;align-items:center}.mt-row .m{flex:1 1 auto}.mt-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mt-head select{flex:1 1 200px;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-size:13px}';
   document.head.appendChild(css);
@@ -68,12 +68,14 @@
     if (!b.cats.length) return '<div class="page-card" style="margin-top:14px"><h3 style="margin:0 0 6px">Add material</h3><div class="pro-note">First add a category (for example "Physics") with the button above, then you can add PDFs, videos and DPPs.</div></div>';
     const type = e ? e.type : S.type;
     return '<div class="page-card" style="margin-top:14px" id="mtFormCard"><h3 style="margin:0">' + (e ? '✏️ Edit material' : 'Add material') + '</h3>' +
-      '<div class="mt-types" id="mtTypes">' + Object.keys(KIND).map((k) => '<button type="button" class="mt-chip' + (type === k ? ' on' : '') + '" data-a="type" data-id="' + k + '">' + KIND[k][0] + ' ' + KIND[k][1] + '</button>').join('') + '</div>' +
+      '<div class="mt-types" id="mtTypes"><button type="button" class="mt-chip' + (type === 'pdf' ? ' on' : '') + '" data-a="type" data-id="pdf">📄 PDF notes</button>' +
+      '<details class="mt-more"' + (type !== 'pdf' ? ' open' : '') + '><summary class="mt-chip">More material types</summary><div class="mt-types">' +
+      ['video','dpp'].map((k) => '<button type="button" class="mt-chip' + (type === k ? ' on' : '') + '" data-a="type" data-id="' + k + '">' + KIND[k][0] + ' ' + KIND[k][1] + '</button>').join('') + '</div></details></div>' +
       '<div class="mt-two"><label class="mt-l">Category<select id="mtCat">' + b.cats.map((k) => '<option value="' + E(k.id) + '"' + (k.id === cid ? ' selected' : '') + '>' + E(k.icon + ' ' + k.name) + '</option>').join('') + '</select></label>' +
       '<label class="mt-l">Subcategory (optional)<select id="mtSub">' + subOpts(c, sid) + '</select></label></div>' +
-      (S.bulk && !e ? '<label class="mt-l">One item per line: <b>Title | Link</b> (max 100). YouTube links get their thumbnail automatically.<textarea id="mtLines" style="min-height:130px" placeholder="Lecture 1 | https://youtu.be/xxxxxxxxxxx&#10;Notes chapter 1 | https://drive.google.com/..."></textarea></label>' :
+      (S.bulk && !e ? '<label class="mt-l">One item per line: <b>Title | Link</b> (max 100). Use the original PDF link for Hindi notes.<textarea id="mtLines" style="min-height:130px" placeholder="हिंदी नोट्स अध्याय 1 | https://drive.google.com/..."></textarea></label>' :
         '<label class="mt-l">Title<input id="mtTitle" maxlength="160" value="' + E(v.title || '') + '" placeholder="e.g. Chapter 1 - Light"></label>' +
-        '<label class="mt-l">Link (' + (type === 'video' ? 'YouTube or any link' : 'Drive / Telegram / any link') + ')<input id="mtUrl" type="url" maxlength="800" value="' + E(v.url || '') + '" placeholder="https://..."></label><div id="mtPrev"></div>' +
+        '<label class="mt-l"><span id="mtUrlLabel">' + (type === 'pdf' ? 'PDF notes link (Drive or hosted PDF)' : type === 'video' ? 'Video link (YouTube or hosted video)' : 'DPP link (Drive or hosted document)') + '</span><input id="mtUrl" type="url" maxlength="800" value="' + E(v.url || '') + '" placeholder="https://..."></label><div id="mtPrev"></div>' +
         '<label class="mt-l">Description (optional)<input id="mtDesc" maxlength="300" value="' + E(v.description || '') + '"></label>') +
       '<div class="mt-two"><label class="mt-l">Access<select id="mtAcc"><option value="free"' + (v.access !== 'paid' ? ' selected' : '') + '>Free</option><option value="paid"' + (v.access === 'paid' ? ' selected' : '') + '>💎 Paid</option></select></label></div>' +
       '<div class="mt-btns"><button type="button" class="pro-btn p" data-a="save">' + (e ? 'Update material' : S.bulk ? 'Add all' : 'Add material') + '</button>' +
@@ -113,8 +115,8 @@
   function prev() {
     const u = $('mtUrl'), p = $('mtPrev'); if (!u || !p) return;
     const id = ytId(u.value.trim());
-    if (id) { p.innerHTML = '<div class="mt-prev"><img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt=""><span>✅ YouTube link - thumbnail will be added automatically</span></div>'; if (!S.edit && S.type === 'pdf') { S.type = 'video'; document.querySelectorAll('#mtTypes .mt-chip').forEach((b) => b.classList.toggle('on', b.dataset.id === 'video')); } }
-    else p.innerHTML = u.value.trim() ? '<div class="mt-prev"><span>No thumbnail for this link (only YouTube links get one).</span></div>' : '';
+    if (id) { p.innerHTML = '<div class="mt-prev"><img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt=""><span>✅ YouTube video link</span></div>'; }
+    else p.innerHTML = '';
   }
   const curType = () => { const on = document.querySelector('#mtTypes .mt-chip.on'); return on ? on.dataset.id : S.type; };
 
@@ -123,12 +125,13 @@
     const b = batch(), e = S.edit, type = curType(), c = $('mtCat').value, sub = $('mtSub').value, access = $('mtAcc').value;
     if (S.bulk && !e) {
       const lines = $('mtLines').value.split('\n').map((l) => l.trim()).filter(Boolean).map((l, n) => { const m = l.match(/^(.*?)[|\t,]?\s*(https?:\/\/\S+)\s*$/); return m ? { title: m[1].replace(/[|\t,\-–\s]+$/, '').trim() || 'Item ' + (n + 1), url: m[2] } : null; });
-      const ok = lines.filter(Boolean); if (!ok.length) return toast('Add at least one line with a link', 'error');
+      const ok = lines.filter(Boolean); if (type === 'pdf' && ok.some((x) => ytId(x.url))) return toast('Choose Video under More material types for YouTube links.', 'error'); if (!ok.length) return toast('Add at least one line with a link', 'error');
       const r = await act({ a: 'items_add', batch: S.bid, cat: c, sub, type, access, lines: ok }); if (!r) return;
       toast(r.added + ' added' + (r.withThumbnail ? ' · ' + r.withThumbnail + ' with YouTube thumbnail' : '') + (r.skipped + (lines.length - ok.length) ? ' · ' + (r.skipped + lines.length - ok.length) + ' skipped (bad link)' : ''));
       S.bulk = false; S.type = type; if (!S.cid) S.cid = c; return reload();
     }
     const item = { batch: S.bid, cat: c, sub, type, access, title: $('mtTitle').value, url: $('mtUrl').value, description: $('mtDesc').value };
+    if (type === 'pdf' && ytId(item.url)) return toast('Choose Video under More material types for YouTube links.', 'error');
     const r = await act({ a: 'item_save', id: e ? e.id : undefined, item }); if (!r) return;
     toast(e ? 'Updated ✓' : 'Added ✓' + (r.thumbnail ? ' (YouTube thumbnail added)' : '')); S.edit = null; S.type = type; await reload();
     const t = $('mtTitle'); if (t && !e) t.focus();
@@ -138,7 +141,7 @@
     if (a === 'cat') { S.cid = id; S.sid = ''; S.edit = null; return redrawTop(); }
     if (a === 'sub') { S.sid = id; return redrawTop(); }
     if (a === 'kind') { S.kind = id; $('mtList').innerHTML = listHtml(); return; }
-    if (a === 'type') { S.type = id; document.querySelectorAll('#mtTypes .mt-chip').forEach((x) => x.classList.toggle('on', x.dataset.id === id)); return; }
+    if (a === 'type') { S.type = id; document.querySelectorAll('#mtTypes [data-a=type]').forEach((x) => x.classList.toggle('on', x.dataset.id === id)); const urlLabel = $('mtUrlLabel'); if (urlLabel) urlLabel.textContent = id === 'pdf' ? 'PDF notes link (Drive or hosted PDF)' : id === 'video' ? 'Video link (YouTube or hosted video)' : 'DPP link (Drive or hosted document)'; return; }
     if (a === 'bulk') { S.bulk = !S.bulk; $('mtForm').innerHTML = formHtml(); return bindForm(); }
     if (a === 'cancel') { S.edit = null; return redrawTop(); }
     if (a === 'save') return save();
@@ -155,7 +158,7 @@
     if (a === 'subDel') { const s = c.subs.find((y) => y.id === S.sid); if (!(await P.confirm('Delete subcategory "' + s.name + '"?', 'Its materials are NOT deleted - they move to the category "' + c.name + '".', 'Delete subcategory'))) return; if (await act({ a: 'sub_delete', batch: S.bid, cat: c.id, id: s.id }, 'Subcategory deleted')) { S.sid = ''; reload(); } return; }
   }
 
-  P.add('material', 'Materials', 'book', async function loadMaterial() {
+  P.add('material', 'Study Material', 'book', async function loadMaterial() {
     const s = sec(); P.loading(s);
     const ok = await refreshTree(); if (!ok) return P.fail(s, 'Could not load materials', loadMaterial);
     if (!S.tree.find((b) => b.id === S.bid)) S.bid = (S.tree[0] || {}).id || '';

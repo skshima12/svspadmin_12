@@ -1,4 +1,4 @@
-/* ===== Swami Vivekanand Study Point — app stylesheet ===== */
+/* ===== Swami Vivekananda Study Point — app stylesheet ===== */
 
 @media (prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
@@ -1231,3 +1231,11 @@ body{overflow-x:hidden}
 @media (min-width:1500px){html:not(.tg) .content{max-width:1360px}}
 
 .dur-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.dur-chips button{flex:1 1 60px;min-height:38px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface2);color:var(--text);font-weight:700;font-size:12.5px;cursor:pointer}.dur-chips button:hover{border-color:var(--brand1);color:var(--brand1)}
+
+/* Core admin sections stay visible; optional tools are collapsed by default. */
+.sv-main-tabs,.sv-extra-tabs{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.sv-more summary{cursor:pointer;list-style:none}.sv-more summary::-webkit-details-marker{display:none}
+.sv-more summary::after{content:"▾";font-size:.8em}.sv-more[open] summary::after{content:"▴"}
+.sv-more[open]{min-width:100%;border-top:1px solid var(--line);padding-top:6px}
+.atabs:has(.sv-more[open]){flex-wrap:wrap}
+@media(max-width:760px){.sv-main-tabs,.sv-extra-tabs{display:grid;gap:4px}.sv-more[open]{min-width:0}}

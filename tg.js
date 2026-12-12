@@ -1,4 +1,4 @@
-/* Swami Vivekanand Study Point — Telegram Mini App (WebApp) integration.
+/* Swami Vivekananda Study Point — Telegram Mini App (WebApp) integration.
    Safe to load everywhere: outside Telegram it only defines openExternal() and haptic(). */
 (function () {
   var ctx = false;

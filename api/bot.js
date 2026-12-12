@@ -1,15 +1,15 @@
 import { dbRaw } from "./_lib/core.js";
 import { deflateRawSync } from "node:zlib";
-// Swami Vivekanand Study Point — Telegram ADMIN BOT (Vercel webhook, 24x7, no server needed)
+// Swami Vivekananda Study Point — Telegram ADMIN BOT (Vercel webhook, 24x7, no server needed)
 // Same data as the admin panel: reads/writes the SITE database with the service account (env FIREBASE_SERVICE_ACCOUNT).
 // Setup: see BOT_SETUP.txt
 //
 // Env: ADMIN_BOT_TOKEN (or TELEGRAM_BOT_TOKEN), BOT_WEBHOOK_SECRET, ADMIN_TELEGRAM_IDS
 //      (no database secret needed: it uses the service account)
 
-const TOKEN = process.env.ADMIN_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || "";
-const SECRET = process.env.BOT_WEBHOOK_SECRET || "";
-const ADMINS = (process.env.ADMIN_TELEGRAM_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
+const TOKEN = process.env.SVSP_ADMIN_BOT_TOKEN || process.env.SVSP_TELEGRAM_BOT_TOKEN || "";
+const SECRET = process.env.SVSP_BOT_WEBHOOK_SECRET || "";
+const ADMINS = (process.env.SVSP_ADMIN_TELEGRAM_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
 
 /* ---------------- helpers ---------------- */
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -49,7 +49,7 @@ async function recentChats(n = 30) {
 
 /* ---------------- views: each returns [text, keyboard] ---------------- */
 const HELP =
-  "✨ <b>SWAMI VIVEKANAND STUDY POINT</b>\n" +
+  "✨ <b>SWAMI VIVEKANANDA STUDY POINT</b>\n" +
   "━━━━━━━━━━━━━━━━━━\n" +
   "🛡 <b>ADMIN CONTROL CENTER</b>\n" +
   "Manage your website, users and test series from Telegram.\n\n" +
@@ -76,7 +76,7 @@ async function vStats() {
   const unread = chats.filter(([, c]) => isUnread(c)).length;
   const repTotal = Object.values(reps || {}).reduce((a, g) => a + (g ? Object.values(g).filter((r) => r && r.status !== "resolved").length : 0), 0);
   const text =
-    "📊 <b>Swami Vivekanand Study Point — Stats</b>\n\n" +
+    "📊 <b>Swami Vivekananda Study Point — Stats</b>\n\n" +
     `👥 Total users: <b>${all.length}</b>\n🟢 Aaj aaye: <b>${came}</b>\n🆕 Aaj naye: <b>${fresh}</b>\n` +
     `💬 Unread chats: <b>${unread}</b>\n📝 Tests: <b>${live(tests)}</b>\n📱 Mod APKs: <b>${live(apks)}</b>\n📚 BOOKS: <b>${live(sites)}</b>\n` +
     `⚠️ Open reports: <b>${repTotal}</b>\n🛠 Maintenance: <b>${mnt && mnt.enabled ? "ON" : "OFF"}</b>`;
@@ -212,7 +212,7 @@ function htmlEsc(s) {
   return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 function exportHtml(meta, questions) {
-  const title = htmlEsc(meta.chapter || "Swami Vivekanand Study Point Test");
+  const title = htmlEsc(meta.chapter || "Swami Vivekananda Study Point Test");
   const qs = questions.map((q, i) => {
     const prompt = q && (q.q ?? q.question ?? q.text) || "";
     const opts = Array.isArray(q && (q.o ?? q.options)) ? (q.o ?? q.options) : [];
@@ -220,7 +220,7 @@ function exportHtml(meta, questions) {
     const explanation = q && (q.e ?? q.explanation) || "";
     return `<article class="q"><h3>Q${i + 1}. ${htmlEsc(prompt)}</h3><ol type="A">${opts.map((o, j) => `<li${j === answer ? ' class="correct"' : ""}>${htmlEsc(o)}</li>`).join("")}</ol><p class="answer">Correct answer: ${Number.isInteger(answer) && answer >= 0 ? String.fromCharCode(65 + answer) : "Not specified"}</p>${explanation ? `<p class="exp">${htmlEsc(explanation)}</p>` : ""}</article>`;
   }).join("\n");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:850px;margin:auto;padding:18px;background:#0b1020;color:#eef2ff}.head{padding:20px;border-radius:16px;background:linear-gradient(135deg,#172554,#312e81);margin-bottom:18px}h1{margin:0 0 6px}.q{background:#151d31;border:1px solid #2d3852;border-radius:14px;padding:16px;margin:12px 0}.q h3{margin-top:0}.correct{color:#86efac;font-weight:700}.answer{color:#86efac;font-weight:700}.exp{color:#c4b5fd;border-top:1px solid #334155;padding-top:8px}.meta{color:#cbd5e1}</style></head><body><header class="head"><h1>Swami Vivekanand Study Point — ${title}</h1><div class="meta">Class ${htmlEsc(meta.cls || "—")} · ${htmlEsc(meta.subject || "—")} · ${questions.length} questions</div><p>Standalone export · works offline</p></header>${qs || "<p>No questions were found for this test.</p>"}</body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:850px;margin:auto;padding:18px;background:#0b1020;color:#eef2ff}.head{padding:20px;border-radius:16px;background:linear-gradient(135deg,#172554,#312e81);margin-bottom:18px}h1{margin:0 0 6px}.q{background:#151d31;border:1px solid #2d3852;border-radius:14px;padding:16px;margin:12px 0}.q h3{margin-top:0}.correct{color:#86efac;font-weight:700}.answer{color:#86efac;font-weight:700}.exp{color:#c4b5fd;border-top:1px solid #334155;padding-top:8px}.meta{color:#cbd5e1}</style></head><body><header class="head"><h1>Swami Vivekananda Study Point — ${title}</h1><div class="meta">Class ${htmlEsc(meta.cls || "—")} · ${htmlEsc(meta.subject || "—")} · ${questions.length} questions</div><p>Standalone export · works offline</p></header>${qs || "<p>No questions were found for this test.</p>"}</body></html>`;
 }
 function crc32(buf) {
   let c = -1;
@@ -243,7 +243,7 @@ function makeZip(files) {
 async function sendDoc(chat, filename, data, caption) {
   const form = new FormData();
   form.append("chat_id", String(chat));
-  form.append("caption", String(caption || "Swami Vivekanand Study Point export").slice(0, 900));
+  form.append("caption", String(caption || "Swami Vivekananda Study Point export").slice(0, 900));
   form.append("document", new Blob([data]), filename);
   const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendDocument`, { method: "POST", body: form });
   const j = await r.json().catch(() => ({}));
@@ -291,7 +291,7 @@ async function sendAllTestsZip(chat) {
   if (!rows.length) return send(chat, "📭 Abhi koi test available nahi hai.");
   const zip = makeZip(files);
   if (zip.length > 48 * 1024 * 1024) return send(chat, "⚠️ ZIP 48 MB se bada hai. Individual tests ko download karein.");
-  await sendDoc(chat, "SV_StudyPoint_Test_Series.zip", zip, `📦 Swami Vivekanand Study Point Test Series · ${rows.length} tests · JSON + Standalone HTML`);
+  await sendDoc(chat, "SV_StudyPoint_Test_Series.zip", zip, `📦 Swami Vivekananda Study Point Test Series · ${rows.length} tests · JSON + Standalone HTML`);
   return send(chat, `✅ Export ready: <b>${rows.length}</b> tests, <b>${files.length}</b> files.`, [[btn("📥 Download another", "dl")]]);
 }
 
@@ -312,7 +312,7 @@ async function onMessage(m) {
   const arg = txt.replace(/^\/\S+\s*/, "");
   let v;
   switch (cmd) {
-    case "start": return send(chat, "🌌 <b>WELCOME TO SWAMI VIVEKANAND STUDY POINT</b>\n━━━━━━━━━━━━━━━━━━\n🛡 <b>Admin Control Center</b>\nManage users, chats, tests and reports from one place.\n\n📥 <b>Test Series Downloader</b>\n• JSON export\n• Standalone HTML (offline)\n• All tests in one ZIP\n\n👇 Neeche option chunein.", [[btn("📊 Dashboard", "st"), btn("📥 Download Test Series", "dl")], [btn("👥 Users", "ul:0"), btn("📝 Manage Tests", "tl:0")], [btn("💬 Chats", "cl"), btn("⚠️ Reports", "rl")], [btn("❔ Commands / Help", "hp")]]);
+    case "start": return send(chat, "🌌 <b>WELCOME TO SWAMI VIVEKANANDA STUDY POINT</b>\n━━━━━━━━━━━━━━━━━━\n🛡 <b>Admin Control Center</b>\nManage users, chats, tests and reports from one place.\n\n📥 <b>Test Series Downloader</b>\n• JSON export\n• Standalone HTML (offline)\n• All tests in one ZIP\n\n👇 Neeche option chunein.", [[btn("📊 Dashboard", "st"), btn("📥 Download Test Series", "dl")], [btn("👥 Users", "ul:0"), btn("📝 Manage Tests", "tl:0")], [btn("💬 Chats", "cl"), btn("⚠️ Reports", "rl")], [btn("❔ Commands / Help", "hp")]]);
     case "help": return send(chat, HELP);
     case "stats": v = await vStats(); break;
     case "users": case "user": v = await vUsers(arg); break;

@@ -15,7 +15,7 @@ async function openSession(req, res, ip, ua, trusted, devHash) {
 async function failed(ip, ua, reason) {
   await logAttempt({ type: 'admin', ip, loginId: '(admin panel)', reason, ua });
   await loginLog({ ok: false, ip, ua, device: deviceLabel(ua), reason });
-  const lock = await throttleFail('adm', ip, +process.env.MAX_ADMIN_FAILS || 4);
+  const lock = await throttleFail('adm', ip, +process.env.SVSP_MAX_ADMIN_FAILS || 4);
   if (lock) {
     // automatic temporary block (15 minutes) - visible and removable in Security Center
     await dbSet('blocked_ips/' + ipKey(ip), { ip, type: 'temporary', until: Date.now() + 15 * 60e3, reason: 'auto: too many failed admin logins', at: new Date().toISOString(), by: 'system' }).catch(() => {});
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
   try {
     const ip = await preflight(req, res); if (!ip) return;
     const ua = userAgent(req), b = await readJson(req);
-    const pw = String(process.env.ADMIN_PASSWORD || '').trim();
+    const pw = String(process.env.SVSP_ADMIN_PASSWORD || '').trim();
     if (!pw) return send(res, 503, { ok: false, error: 'ADMIN_PASSWORD not set' });
     const wait = await throttleLeft('adm', ip);
     if (wait) return send(res, 429, { ok: false, error: 'locked', wait });
@@ -70,14 +70,14 @@ export default async function handler(req, res) {
       const exp = await openSession(req, res, ip, ua, true, td.h);
       await loginLog({ ok: true, ip, ua, device: deviceLabel(ua), reason: 'password', trusted: true });
       await adminLog('login', 'Trusted device', ip);
-      tg('🔐 SWAMI VIVEKANAND STUDY POINT ADMIN: login (trusted device)\nIP: ' + ip + '\nDevice: ' + deviceLabel(ua));
+      tg('🔐 SWAMI VIVEKANANDA STUDY POINT ADMIN: login (trusted device)\nIP: ' + ip + '\nDevice: ' + deviceLabel(ua));
       return send(res, 200, { ok: true, exp, trusted: true });
     }
-    const wantCode = process.env.ADMIN_DEVICE_VERIFY !== '0' && process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID;
+    const wantCode = process.env.SVSP_ADMIN_DEVICE_VERIFY !== '0' && process.env.SVSP_TELEGRAM_BOT_TOKEN && process.env.SVSP_TELEGRAM_CHAT_ID;
     if (wantCode) {
       const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0'), pid = crypto.randomBytes(24).toString('hex');
       await dbSet('admin_pending/' + sha(pid), { codeHash: sha(code), uaHash: sha(ua), ip, createdAt: new Date().toISOString(), expiresAt: Date.now() + 5 * 60e3, tries: 0 });
-      const sent = await tg('🔑 SWAMI VIVEKANAND STUDY POINT ADMIN: login code\n\nCode: ' + code + '\nValid for 5 minutes.\nIP: ' + ip + '\nDevice: ' + deviceLabel(ua) + '\n\nIf this was not you, do NOT share the code.');
+      const sent = await tg('🔑 SWAMI VIVEKANANDA STUDY POINT ADMIN: login code\n\nCode: ' + code + '\nValid for 5 minutes.\nIP: ' + ip + '\nDevice: ' + deviceLabel(ua) + '\n\nIf this was not you, do NOT share the code.');
       if (sent) return send(res, 200, { ok: true, needCode: true, pid });
       await dbDel('admin_pending/' + sha(pid)); // Telegram unreachable -> fall through to password-only so the owner is not locked out
     }

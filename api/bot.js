@@ -7,9 +7,9 @@ import { deflateRawSync } from "node:zlib";
 // Env: ADMIN_BOT_TOKEN (or TELEGRAM_BOT_TOKEN), BOT_WEBHOOK_SECRET, ADMIN_TELEGRAM_IDS
 //      (no database secret needed: it uses the service account)
 
-const TOKEN = process.env.SVSP_ADMIN_BOT_TOKEN || process.env.SVSP_TELEGRAM_BOT_TOKEN || "";
-const SECRET = process.env.SVSP_BOT_WEBHOOK_SECRET || "";
-const ADMINS = (process.env.SVSP_ADMIN_TELEGRAM_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
+const TOKEN = process.env.ADMIN_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || "";
+const SECRET = process.env.BOT_WEBHOOK_SECRET || "";
+const ADMINS = (process.env.ADMIN_TELEGRAM_IDS || "").split(",").map((s) => s.trim()).filter(Boolean);
 
 /* ---------------- helpers ---------------- */
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

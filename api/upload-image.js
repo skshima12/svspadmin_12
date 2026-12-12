@@ -4,7 +4,7 @@ import { requireAdmin } from './_lib/admin.js';
 export const config = { api: { bodyParser: false } };
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { ok: false });
-  const key = process.env.SVSP_IMGBB_API_KEY;
+  const key = process.env.IMGBB_API_KEY;
   if (!key) return send(res, 503, { ok: false, error: 'IMGBB_API_KEY not set' });
   try {
     const a = await requireAdmin(req, res); if (!a) return;

@@ -1,11 +1,11 @@
 import { dbGet, dbPatch, sha, send, clientIp, parseCookies, isIpBlocked, accountKey } from './core.js';
 
 export const COOKIE = 'sk_adm';
-export const sessionHours = () => +process.env.ADMIN_SESSION_HOURS || 12;
+export const sessionHours = () => +process.env.SVSP_ADMIN_SESSION_HOURS || 12;
 
 // Optional: ADMIN_ALLOWED_IPS="1.2.3.4,5.6.7.8"  -> ONLY these IPs can reach the admin API at all.
 export function ipAllowed(ip) {
-  const l = String(process.env.ADMIN_ALLOWED_IPS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const l = String(process.env.SVSP_ADMIN_ALLOWED_IPS || '').split(',').map((s) => s.trim()).filter(Boolean);
   return !l.length || l.includes(ip);
 }
 // CSRF: every POST must carry a custom header + same-origin (a foreign website cannot send this header).
@@ -36,7 +36,7 @@ export async function requireAdmin(req, res) {
   const sid = parseCookies(req)[COOKIE] || '';
   if (!/^[a-f0-9]{64}$/.test(sid)) { send(res, 401, { ok: false, error: 'login' }); return null; }
   const h = sha(sid), s = await dbGet('admin_sessions/' + h);
-  if (!s || s.ok !== true || !(s.expiresAt > Date.now()) || (process.env.ADMIN_BIND_IP === '1' && s.ip !== ip)) { send(res, 401, { ok: false, error: 'login' }); return null; }
+  if (!s || s.ok !== true || !(s.expiresAt > Date.now()) || (process.env.SVSP_ADMIN_BIND_IP === '1' && s.ip !== ip)) { send(res, 401, { ok: false, error: 'login' }); return null; }
   touchSession(h, s, ip);
   return { ip, h, s };
 }

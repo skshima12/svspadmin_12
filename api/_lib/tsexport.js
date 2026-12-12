@@ -28,12 +28,12 @@ export function folderOf(meta, L) {
   return parts.join('/');
 }
 export function exportHtml(meta, questions) {
-  const title = esc(meta.chapter || 'Swami Vivekanand Study Point Test');
+  const title = esc(meta.chapter || 'Swami Vivekananda Study Point Test');
   const qs = questions.map((q, i) => {
     const prompt = q.q ?? q.question ?? '', opts = Array.isArray(q.o ?? q.options) ? (q.o ?? q.options) : [], ans = Number(q.a ?? q.answer), exp = q.e ?? q.explanation ?? '';
     return '<article class="q"><h3>Q' + (i + 1) + '. ' + esc(prompt) + '</h3><ol type="A">' + opts.map((o, j) => '<li' + (j === ans ? ' class="correct"' : '') + '>' + esc(o) + '</li>').join('') + '</ol><p class="answer">Correct answer: ' + (Number.isInteger(ans) && ans >= 0 ? String.fromCharCode(65 + ans) : 'Not specified') + '</p>' + (exp ? '<p class="exp">' + esc(exp) + '</p>' : '') + '</article>';
   }).join('\n');
-  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:850px;margin:auto;padding:18px;background:#0b1020;color:#eef2ff}.head{padding:20px;border-radius:16px;background:linear-gradient(135deg,#172554,#312e81);margin-bottom:18px}h1{margin:0 0 6px}.q{background:#151a28;border:1px solid #26304a;border-radius:14px;padding:14px 16px;margin:12px 0}li.correct{color:#6ee7a8;font-weight:700}.answer{color:#9fb3ff;font-weight:600}.exp{color:#c7d2fe;opacity:.85}</style></head><body><div class="head"><h1>' + title + '</h1><div>' + questions.length + ' questions - Swami Vivekanand Study Point (free)</div></div>' + qs + '</body></html>';
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:850px;margin:auto;padding:18px;background:#0b1020;color:#eef2ff}.head{padding:20px;border-radius:16px;background:linear-gradient(135deg,#172554,#312e81);margin-bottom:18px}h1{margin:0 0 6px}.q{background:#151a28;border:1px solid #26304a;border-radius:14px;padding:14px 16px;margin:12px 0}li.correct{color:#6ee7a8;font-weight:700}.answer{color:#9fb3ff;font-weight:600}.exp{color:#c7d2fe;opacity:.85}</style></head><body><div class="head"><h1>' + title + '</h1><div>' + questions.length + ' questions - Swami Vivekananda Study Point (free)</div></div>' + qs + '</body></html>';
 }
 export async function loadIndex() {
   const [meta, series] = await Promise.all([dbGet('testMeta'), dbGet('testSeries')]);

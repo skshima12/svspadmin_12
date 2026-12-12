@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { dbGet, dbSet, dbPatch, dbPush, dbDel, sha, tg, ipKey, parseCookies } from './core.js';
 
 export const DEV_COOKIE = 'sk_dev';
-export const TRUST_DAYS = () => +process.env.ADMIN_TRUST_DAYS || 30;
+export const TRUST_DAYS = () => +process.env.SVSP_ADMIN_TRUST_DAYS || 30;
 export const newToken = () => crypto.randomBytes(32).toString('hex'); // 256-bit secure random
 
 export function setDevCookie(res, token, maxAgeSec) {
@@ -40,7 +40,7 @@ export async function loginLog(o) { try { await dbPush('admin_login_log', Object
 export async function adminLog(action, detail, ip, sid) {
   try { await dbPush('admin_activity', { at: new Date().toISOString(), action: String(action).slice(0, 60), detail: String(detail || '').slice(0, 400), ip: ip || '', sid: sid ? String(sid).slice(0, 8) : '' }); } catch (e) {}
 }
-export const secAlert = (text) => tg('🛡 SWAMI VIVEKANAND STUDY POINT SECURITY\n' + text);
+export const secAlert = (text) => tg('🛡 SWAMI VIVEKANANDA STUDY POINT SECURITY\n' + text);
 
 // Short opaque handle for a session (the stored key is already a SHA-256 hash of the cookie, never the cookie itself)
 export const handle = (h) => String(h).slice(0, 16);

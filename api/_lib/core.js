@@ -1,27 +1,12 @@
-// Shared server helpers (Vercel serverless, Node 18+). No npm packages needed.
-// Talks to Firebase Realtime Database with a SERVICE ACCOUNT (env FIREBASE_SERVICE_ACCOUNT),
-// so the database rules can stay CLOSED for accounts / sessions / IPs.
+// Server-only Firebase access to the separate SVSP project.
 import crypto from 'node:crypto';
+import { databaseUrl, serviceAccountConfig, firebaseWebConfig } from './svsp-firebase.js';
 import { promisify } from 'node:util';
 const pbkdf2 = promisify(crypto.pbkdf2);
 
 const b64u = (b) => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
-/* ---------------- Google service accounts (two Firebase projects) ---------------- */
-// site    = testing project (users, chats, tests, settings ...)  FIREBASE_SERVICE_ACCOUNT + FIREBASE_DATABASE_URL
-// courses = optional 2nd project (batches, pdfs): COURSES_SERVICE_ACCOUNT + COURSES_DATABASE_URL. Skeducation uses ONE database, so these fall back to the main one.
-const SA_ENV = { site: 'FIREBASE_SERVICE_ACCOUNT', courses: 'COURSES_SERVICE_ACCOUNT' };
-const DB_ENV = { site: 'FIREBASE_DATABASE_URL', courses: 'COURSES_DATABASE_URL' };
-const _sa = {};
-export function serviceAccount(src = 'site') {
-  if (_sa[src]) return _sa[src];
-  let raw = String(process.env[SA_ENV[src]] || process.env[SA_ENV.site] || '').trim();
-  if (!raw) throw new Error(SA_ENV[src] + ' env not set');
-  if (raw[0] !== '{') raw = Buffer.from(raw, 'base64').toString('utf8'); // base64 is also accepted
-  const j = JSON.parse(raw);
-  j.private_key = String(j.private_key || '').replace(/\\n/g, '\n');
-  return (_sa[src] = j);
-}
+export function serviceAccount() { return serviceAccountConfig(); }
 function signJwt(payload, key) {
   const h = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const p = b64u(JSON.stringify(payload));
@@ -59,8 +44,7 @@ export function customToken(uid, claims) {
 
 /* ---------------- Realtime Database (REST, service account) ---------------- */
 async function dbReq(method, path, body, qs, src = 'site') {
-  const base = String(process.env[DB_ENV[src]] || process.env[DB_ENV.site] || '').replace(/\/$/, '');
-  if (!base) throw new Error(DB_ENV[src] + ' env not set');
+  const base = databaseUrl();
   const r = await fetch(base + '/' + path + '.json' + (qs ? '?' + qs : ''), {
     method,
     headers: Object.assign({ Authorization: 'Bearer ' + await accessToken(src) }, body !== undefined ? { 'Content-Type': 'application/json' } : {}),
@@ -135,7 +119,7 @@ export async function dummyPw() { await pbkdf2('x', Buffer.from('AAAAAAAAAAAAAAA
 /* ---------------- IP block + brute-force throttle ---------------- */
 const _blkCache = new Map();
 export async function isIpBlocked(ip) {
-  const extra = String(process.env.BLOCKED_IPS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const extra = String(process.env.SVSP_BLOCKED_IPS || '').split(',').map((s) => s.trim()).filter(Boolean);
   if (extra.includes(ip)) return true;
   const k = ipKey(ip), c = _blkCache.get(k);
   if (c && Date.now() - c.t < 15000) return c.v;
@@ -169,7 +153,7 @@ export async function logAttempt(o) {
 
 /* ---------------- Telegram alerts (env TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ---------------- */
 export async function tg(text) {
-  const t = process.env.TELEGRAM_BOT_TOKEN, c = process.env.TELEGRAM_CHAT_ID;
+  const t = process.env.SVSP_TELEGRAM_BOT_TOKEN, c = process.env.SVSP_TELEGRAM_CHAT_ID;
   if (!t || !c) return false;
   try {
     const r = await fetch('https://api.telegram.org/bot' + t + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: c, text: String(text).slice(0, 3500) }) });
@@ -178,11 +162,4 @@ export async function tg(text) {
 }
 
 /* ---------------- Firebase web config from env (served by /api/config) ---------------- */
-export function webConfig() {
-  const e = process.env;
-  return {
-    apiKey: e.FIREBASE_API_KEY || '', authDomain: e.FIREBASE_AUTH_DOMAIN || '', databaseURL: e.FIREBASE_DATABASE_URL || '',
-    projectId: e.FIREBASE_PROJECT_ID || '', storageBucket: e.FIREBASE_STORAGE_BUCKET || '',
-    messagingSenderId: e.FIREBASE_MESSAGING_SENDER_ID || '', appId: e.FIREBASE_APP_ID || ''
-  };
-}
+export function webConfig() { return firebaseWebConfig(); }

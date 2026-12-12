@@ -76,7 +76,7 @@ export function toPdf(opts) {
   const wt = head.map((h, i) => { let m = Math.max(String(h).length, 4); for (const r of rows.slice(0, 120)) m = Math.max(m, Math.min(40, String(r[i] == null ? '' : r[i]).length)); return m + 2; });
   const tot = wt.reduce((a, b) => a + b, 0) || n, cw = wt.map((x) => (x / tot) * usable);
   const pages = []; let cur = null, y = 0;
-  const newPage = () => { cur = []; pages.push(cur); y = H - M; cur.push('BT /F2 15 Tf ' + M + ' ' + y + ' Td (' + pdfEsc(winAnsi(opts.title || 'Swami Vivekanand Study Point Report')) + ') Tj ET'); y -= 15;
+  const newPage = () => { cur = []; pages.push(cur); y = H - M; cur.push('BT /F2 15 Tf ' + M + ' ' + y + ' Td (' + pdfEsc(winAnsi(opts.title || 'Swami Vivekananda Study Point Report')) + ') Tj ET'); y -= 15;
     cur.push('BT /F1 8 Tf 0.4 g ' + M + ' ' + y + ' Td (' + pdfEsc(winAnsi(opts.subtitle || '')) + ') Tj ET 0 g'); y -= 14; };
   const header = () => { cur.push('0.31 0.43 0.96 rg ' + M + ' ' + (y - 4) + ' ' + usable + ' ' + lead + ' re f 1 g'); let x = M + 3; head.forEach((h, i) => { cur.push('BT /F2 ' + fs + ' Tf ' + x + ' ' + y + ' Td (' + pdfEsc(fit(h, cw[i] - 5, fs)) + ') Tj ET'); x += cw[i]; }); cur.push('0 g'); y -= lead; };
   newPage();

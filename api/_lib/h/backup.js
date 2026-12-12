@@ -82,7 +82,7 @@ export default async function handler(req, res) {
     if (act === 'create') {
       const sc = String(q.scope || ''); if (!SCOPES[sc]) return send(res, 400, { ok: false, error: 'bad_scope' });
       const env = await makeEnvelope(SCOPES[sc], sc, String(q.label || '').slice(0, 80)), meta = await storeBackup(env, 'manual', 'admin');
-      await adminLog('backup_create', sc + ' ' + env.id, a.ip, a.h); tg('💾 Swami Vivekanand Study Point backup created\nScope: ' + sc + '\nID: ' + env.id);
+      await adminLog('backup_create', sc + ' ' + env.id, a.ip, a.h); tg('💾 Swami Vivekananda Study Point backup created\nScope: ' + sc + '\nID: ' + env.id);
       return send(res, 200, { ok: true, backup: meta });
     }
     if (act === 'delete') {
@@ -91,7 +91,7 @@ export default async function handler(req, res) {
     }
     if (act === 'restore') {
       const wait = await throttleLeft('secpw', a.ip); if (wait) return send(res, 429, { ok: false, error: 'locked', wait });
-      const pw = String(process.env.ADMIN_PASSWORD || '').trim();
+      const pw = String(process.env.SVSP_ADMIN_PASSWORD || '').trim();
       if (!pw || !safeEq(String(q.password || '').trim(), pw)) { const lock = await throttleFail('secpw', a.ip, 4); await adminLog('restore_denied', 'wrong password', a.ip, a.h); secAlert('🚨 Restore attempt with WRONG password\nIP: ' + a.ip); return send(res, 401, { ok: false, error: 'bad_password', wait: lock || 0 }); }
       await throttleClear('secpw', a.ip);
       if (q.confirm !== 'RESTORE') return send(res, 400, { ok: false, error: 'confirm_required' });

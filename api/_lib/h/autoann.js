@@ -38,7 +38,7 @@ export async function autoAnnounce(kind, ids) {
         const m = M[id]; if (!m || !m.chapter || m.active === false || !done[id]) continue; // drafts and never-announced tests stay silent
         const mark = 'autoAnnounced/update/' + id + '_' + day(Date.now()); if (await dbGet(mark)) continue;
         const annId = 'auto_u_' + h8(id + day(Date.now())), c = String(m.cls || ''), sub = subjectOf(m);
-        await publish(annId, { title: 'Test Updated', autoType: 'update', body: 'A test on Swami Vivekanand Study Point was updated.\n\nTest: ' + m.chapter + '\nSubject: ' + subjLabel(c, sub, series) + '\nClass: ' + clsLabel(c, series) + '\nQuestions: ' + (m.count || '-') + '\n\nRevise and attempt it again.', link: 'test-series.html?c=' + encodeURIComponent(c) + '&s=' + encodeURIComponent(sub), button: 'Open Test Series', meta: { cls: c, subject: sub, count: m.count || 0 } }, s);
+        await publish(annId, { title: 'Test Updated', autoType: 'update', body: 'A test on Swami Vivekananda Study Point was updated.\n\nTest: ' + m.chapter + '\nSubject: ' + subjLabel(c, sub, series) + '\nClass: ' + clsLabel(c, series) + '\nQuestions: ' + (m.count || '-') + '\n\nRevise and attempt it again.', link: 'test-series.html?c=' + encodeURIComponent(c) + '&s=' + encodeURIComponent(sub), button: 'Open Test Series', meta: { cls: c, subject: sub, count: m.count || 0 } }, s);
         await dbSet(mark, { annId, at: Date.now() }); created.push(annId);
       }
       return { created };
@@ -49,7 +49,7 @@ export async function autoAnnounce(kind, ids) {
       const [c, sub] = k.split('|'), total = Object.values(M).filter((m) => m && m.chapter && m.active !== false && String(m.cls || '') === c && subjectOf(m) === sub).length;
       const annId = 'auto_t_' + h8(gids.slice().sort().join(',')), one = gids.length === 1 ? M[gids[0]] : null;
       await publish(annId, { title: one ? 'New Test Added!' : 'New Test Series Available!', autoType: 'test',
-        body: (one ? 'Swami Vivekanand Study Point पर नया Test उपलब्ध हो गया है।' : 'Swami Vivekanand Study Point पर नई Test Series उपलब्ध हो गई है।') + '\n\n' + (one ? 'Test: ' + one.chapter + '\n' : '') + 'Subject: ' + subjLabel(c, sub, series) + '\nClass: ' + clsLabel(c, series) + '\nTotal Tests: ' + total + (gids.length > 1 && gids.length < total ? '\nNew Tests: ' + gids.length : '') + '\n\nअब अपनी तैयारी शुरू करें।',
+        body: (one ? 'Swami Vivekananda Study Point पर नया Test उपलब्ध हो गया है।' : 'Swami Vivekananda Study Point पर नई Test Series उपलब्ध हो गई है।') + '\n\n' + (one ? 'Test: ' + one.chapter + '\n' : '') + 'Subject: ' + subjLabel(c, sub, series) + '\nClass: ' + clsLabel(c, series) + '\nTotal Tests: ' + total + (gids.length > 1 && gids.length < total ? '\nNew Tests: ' + gids.length : '') + '\n\nअब अपनी तैयारी शुरू करें।',
         link: 'test-series.html?c=' + encodeURIComponent(c) + '&s=' + encodeURIComponent(sub), button: 'Start Test Series', meta: { cls: c, subject: sub, subjectLabel: subjLabel(c, sub, series), clsLabel: clsLabel(c, series), total, added: gids.length } }, s);
       const up = {}; gids.forEach((id) => { up[id] = { annId, at: Date.now() }; }); await dbPatch('autoAnnounced/test', up); created.push(annId);
     }
@@ -58,7 +58,7 @@ export async function autoAnnounce(kind, ids) {
   if (kind === 'series') {
     if (!s.series) return off('series_off'); const series = (await dbGet('testSeries')) || {}, done = (await dbGet('autoAnnounced/series')) || {};
     for (const id of ids) { const v = series[id]; if (!v || v.deleted || v.draft === true || v.hidden === true || done[id]) continue; const annId = 'auto_s_' + h8(id), subs = Array.isArray(v.subjects) ? v.subjects : Object.values(v.subjects || {});
-      await publish(annId, { title: 'New Test Series Available!', autoType: 'series', body: 'Swami Vivekanand Study Point पर नई Test Series उपलब्ध हो गई है।\n\nSeries: ' + (v.label || id) + '\nSubjects: ' + subs.filter(Boolean).length + '\n\nअब अपनी तैयारी शुरू करें।', link: 'test-series.html', button: 'Start Test Series', meta: { cls: '', total: subs.length } }, s);
+      await publish(annId, { title: 'New Test Series Available!', autoType: 'series', body: 'Swami Vivekananda Study Point पर नई Test Series उपलब्ध हो गई है।\n\nSeries: ' + (v.label || id) + '\nSubjects: ' + subs.filter(Boolean).length + '\n\nअब अपनी तैयारी शुरू करें।', link: 'test-series.html', button: 'Start Test Series', meta: { cls: '', total: subs.length } }, s);
       await dbSet('autoAnnounced/series/' + id, { annId, at: Date.now() }); created.push(annId); }
     return { created };
   }
@@ -66,7 +66,7 @@ export async function autoAnnounce(kind, ids) {
     const flag = kind === 'apk' ? 'apks' : 'books', node = kind === 'apk' ? 'modApks' : 'modSites'; if (!s[flag]) return off(flag + '_off');
     const all = (await dbGet(node)) || {}, done = (await dbGet('autoAnnounced/' + kind)) || {};
     for (const id of ids) { const v = all[id]; if (!v || v.active === false || done[id]) continue; const annId = 'auto_' + kind[0] + '_' + h8(id), nm = v.name || v.title || 'New item';
-      await publish(annId, { title: kind === 'apk' ? 'New Mod APK Added!' : 'New Book Added!', autoType: kind, category: 'general', body: 'Swami Vivekanand Study Point पर ' + (kind === 'apk' ? 'नया APK' : 'नई Book') + ' जोड़ी गई है।\n\n' + nm, link: kind === 'apk' ? 'mod-apks.html' : 'mod-websites.html', button: 'Open', meta: { cls: '' } }, s);
+      await publish(annId, { title: kind === 'apk' ? 'New Mod APK Added!' : 'New Book Added!', autoType: kind, category: 'general', body: 'Swami Vivekananda Study Point पर ' + (kind === 'apk' ? 'नया APK' : 'नई Book') + ' जोड़ी गई है।\n\n' + nm, link: kind === 'apk' ? 'mod-apks.html' : 'mod-websites.html', button: 'Open', meta: { cls: '' } }, s);
       await dbSet('autoAnnounced/' + kind + '/' + id, { annId, at: Date.now() }); created.push(annId); }
     return { created };
   }

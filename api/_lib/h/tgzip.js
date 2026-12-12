@@ -17,7 +17,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { ok: false });
   try {
     const a = await requireAdmin(req, res); if (!a) return;
-    const token = process.env.SVSP_ADMIN_BOT_TOKEN || process.env.SVSP_TELEGRAM_BOT_TOKEN, chat = String(process.env.SVSP_ADMIN_TELEGRAM_IDS || '').split(',')[0].trim() || process.env.SVSP_TELEGRAM_CHAT_ID;
+    const token = process.env.ADMIN_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN, chat = String(process.env.ADMIN_TELEGRAM_IDS || '').split(',')[0].trim() || process.env.TELEGRAM_CHAT_ID;
     if (!token || !chat) return send(res, 503, { ok: false, error: 'telegram_not_configured' });
     const b = await readJson(req), scope = String(b.scope || '');
     const sel = scope === 'tests' ? { ids: (Array.isArray(b.ids) ? b.ids : []).map(String).filter((x) => /^[-\w]{1,80}$/.test(x)).slice(0, 500) } : scope === 'subjects' ? { subjects: (Array.isArray(b.subjects) ? b.subjects : []).slice(0, 50).map((s) => ({ cls: String(s.cls), subject: String(s.subject) })) } : scope === 'class' ? { cls: String(b.cls || '') } : scope === 'all' ? {} : null;

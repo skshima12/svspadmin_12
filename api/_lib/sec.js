@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { dbGet, dbSet, dbPatch, dbPush, dbDel, sha, tg, ipKey, parseCookies } from './core.js';
 
 export const DEV_COOKIE = 'sk_dev';
-export const TRUST_DAYS = () => +process.env.SVSP_ADMIN_TRUST_DAYS || 30;
+export const TRUST_DAYS = () => +process.env.ADMIN_TRUST_DAYS || 30;
 export const newToken = () => crypto.randomBytes(32).toString('hex'); // 256-bit secure random
 
 export function setDevCookie(res, token, maxAgeSec) {

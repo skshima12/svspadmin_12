@@ -6,7 +6,7 @@ const pbkdf2 = promisify(crypto.pbkdf2);
 
 const b64u = (b) => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
-export function serviceAccount() { return serviceAccountConfig(); }
+export function serviceAccount(src='site') { return serviceAccountConfig(src); }
 function signJwt(payload, key) {
   const h = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const p = b64u(JSON.stringify(payload));
@@ -44,7 +44,7 @@ export function customToken(uid, claims) {
 
 /* ---------------- Realtime Database (REST, service account) ---------------- */
 async function dbReq(method, path, body, qs, src = 'site') {
-  const base = databaseUrl();
+  const base = databaseUrl(src);
   const r = await fetch(base + '/' + path + '.json' + (qs ? '?' + qs : ''), {
     method,
     headers: Object.assign({ Authorization: 'Bearer ' + await accessToken(src) }, body !== undefined ? { 'Content-Type': 'application/json' } : {}),
@@ -119,7 +119,7 @@ export async function dummyPw() { await pbkdf2('x', Buffer.from('AAAAAAAAAAAAAAA
 /* ---------------- IP block + brute-force throttle ---------------- */
 const _blkCache = new Map();
 export async function isIpBlocked(ip) {
-  const extra = String(process.env.SVSP_BLOCKED_IPS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const extra = String(process.env.BLOCKED_IPS || '').split(',').map((s) => s.trim()).filter(Boolean);
   if (extra.includes(ip)) return true;
   const k = ipKey(ip), c = _blkCache.get(k);
   if (c && Date.now() - c.t < 15000) return c.v;
@@ -153,7 +153,7 @@ export async function logAttempt(o) {
 
 /* ---------------- Telegram alerts (env TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ---------------- */
 export async function tg(text) {
-  const t = process.env.SVSP_TELEGRAM_BOT_TOKEN, c = process.env.SVSP_TELEGRAM_CHAT_ID;
+  const t = process.env.TELEGRAM_BOT_TOKEN, c = process.env.TELEGRAM_CHAT_ID;
   if (!t || !c) return false;
   try {
     const r = await fetch('https://api.telegram.org/bot' + t + '/sendMessage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: c, text: String(text).slice(0, 3500) }) });

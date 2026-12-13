@@ -90,6 +90,10 @@
     {
       "source": "/api/material",
       "destination": "/api/x?r=material"
+    },
+    {
+      "source": "/api/results",
+      "destination": "/api/x?r=results"
     }
   ]
 }

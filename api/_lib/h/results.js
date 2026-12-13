@@ -1,0 +1,15 @@
+import {requireAdmin} from '../admin.js';
+import {dbGet,dbPatch,readJson,send} from '../core.js';
+import {createHash} from 'node:crypto';
+const code=v=>{if(!/^\d{1,16}$/.test(String(v??'')))throw Error('Roll code and number must contain 1–16 digits');return String(v)};
+const str=(v,n=120)=>{v=String(v??'').trim();if(!v||v.length>n)throw Error('Missing or invalid text field');return v};
+const num=v=>{if(v===''||v==null||!Number.isFinite(Number(v))||Number(v)<0||Number(v)>10000)throw Error('Invalid marks');return Number(v)};
+function normalize(r){const rollCode=code(r.rollCode),rollNumber=code(r.rollNumber),exam=str(r.exam),key=rollCode+'_'+rollNumber;
+ const hash=createHash('sha256').update(key).digest('hex').slice(0,20).toUpperCase();
+ if(!Array.isArray(r.subjects)||!r.subjects.length||r.subjects.length>20)throw Error('Provide 1–20 subjects');
+ const subjects=r.subjects.map(s=>{const name=str(s.name,80),full=num(s.full),pass=num(s.pass),theory=num(s.theory),practical=num(s.practical??0),total=theory+practical;if(!full||pass>full||total>full)throw Error('Marks exceed full marks: '+name);return {name,full,pass,theory,practical,total}});
+ if(new Set(subjects.map(s=>s.name.toLowerCase())).size!==subjects.length)throw Error('Duplicate subject');
+ const full=subjects.reduce((a,s)=>a+s.full,0),total=subjects.reduce((a,s)=>a+s.total,0),percentage=Math.round(total/full*10000)/100,passed=subjects.every(s=>s.total>=s.pass);
+ return {key,rollCode,rollNumber,exam,studentName:str(r.studentName),fatherName:str(r.fatherName),className:str(r.className,40),school:'Swami Vivekanand Study Point',uniqueId:'SVSP-'+hash,registrationNumber:'REG-'+hash,subjects,full,total,percentage,division:!passed?'FAIL':percentage>=60?'FIRST DIVISION':percentage>=45?'SECOND DIVISION':'PASS',published:r.published===true,updatedAt:Date.now()};}
+export default async function(req,res){try{if(!await requireAdmin(req,res))return;if(req.method==='GET')return send(res,200,{ok:true,results:Object.values(await dbGet('examResults')||{})});if(req.method!=='POST')return send(res,405,{ok:false});const b=await readJson(req),updates={};if(b.action==='save'){if(!Array.isArray(b.results)||!b.results.length||b.results.length>100)throw Error('Import 1–100 records per request');for(const r of b.results){const v=normalize(r);if(Object.hasOwn(updates,v.key))throw Error('Duplicate roll number in upload');updates[v.key]=v;}}else if(['delete','publish','unpublish'].includes(b.action)){if(!Array.isArray(b.keys)||!b.keys.length||b.keys.length>100)throw Error('Select 1–100 results');for(const key of b.keys){if(!/^\d{1,16}_\d{1,16}$/.test(key))throw Error('Invalid key');updates[b.action==='delete'?key:key+'/published']=b.action==='delete'?null:b.action==='publish';}}else throw Error('Invalid action');await dbPatch('examResults',updates);return send(res,200,{ok:true,count:Object.keys(updates).length});}catch(e){return send(res,400,{ok:false,error:String(e.message||'Unable to save').slice(0,200)})}}
+export {normalize};

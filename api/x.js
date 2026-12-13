@@ -1,6 +1,7 @@
 // One serverless function that serves the new APIs (keeps the project under Vercel's 12-function limit on the free plan).
 // vercel.json rewrites /api/<name> -> /api/x?r=<name>; every handler still does its own authentication.
 const H = {
+  'results': () => import('./_lib/h/results.js'),
   'security': () => import('./_lib/h/security.js'),
   'students': () => import('./_lib/h/students.js'),
   'analytics': () => import('./_lib/h/analytics.js'),

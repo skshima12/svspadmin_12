@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { requireAdmin } from '../admin.js';
 import { dbGet, dbUpdateIfCurrent, readJson, send } from '../core.js';
 import { validateResults } from '../../../exam-result-data.js';
@@ -30,7 +30,6 @@ function buildUpdate(body) {
           school: previous?.school || 'Swami Vivekanand Study Point',
           uniqueId: previous?.uniqueId || 'SVSP-' + id,
           registrationNumber: previous?.registrationNumber || 'REG-' + id,
-          accessCode: previous?.accessCode || (previous?.published === true ? null : randomBytes(8).toString('hex').toUpperCase()),
           published: previous?.published === true,
           updatedAt: Date.now(),
         };
@@ -64,7 +63,9 @@ export function createHandler({ authorize = requireAdmin, get = dbGet, update = 
     try {
       if (!await authorize(req, res)) return;
       if (req.method === 'GET') {
-        const records = Object.values(await get('examResults') || {}).filter(result => result?.studentName);
+        const records = Object.values(await get('examResults') || {})
+          .filter(result => result?.studentName)
+          .map(({ accessCode, ...record }) => record);
         return send(res, 200, { ok: true, results: records });
       }
       if (req.method !== 'POST') {

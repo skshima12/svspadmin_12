@@ -142,10 +142,8 @@ function render() {
         <label><input type="checkbox" data-key="${escape(record.key)}"> <b>${escape(record.studentName)}</b> · ${escape(record.rollCode)}/${escape(record.rollNumber)}</label>
         <p>${escape(record.exam)} · ${escape(record.total)}/${escape(record.full)} · ${record.published ? 'Published' : 'Draft'} ${escape(record.division || '')}</p>
         <button type="button" class="secondary" data-edit="${escape(record.key)}">Edit</button>
-        <details><summary>Marks & student access</summary>
+        <details><summary>Subject marks</summary>
           <ul>${(record.subjects || []).map(s => `<li>${escape(s.name)} · ${escape(s.total)}/${escape(s.full)}</li>`).join('')}</ul>
-          <p>${record.accessCode ? 'Private access code: <code>' + escape(record.accessCode) + '</code>' : 'Legacy result · use roll details'}</p>
-          ${record.accessCode ? `<button type="button" class="secondary" data-copy="${escape(record.key)}">Copy access code</button>` : ''}
         </details>
       </div>`).join('') || 'No results';
 }
@@ -185,15 +183,10 @@ function bind() {
   $('exAll').onclick = () => $('exList').querySelectorAll('[data-key]').forEach(input => { input.checked = true; });
   $('exList').onclick = event => {
     const edit = event.target.closest('[data-edit]');
-    const copy = event.target.closest('[data-copy]');
     if (edit && !busy) {
       fill(records.find(r => r.key === edit.dataset.edit));
       $('exForm').scrollIntoView();
     }
-    if (copy) run(async () => {
-      await navigator.clipboard.writeText(records.find(r => r.key === copy.dataset.copy).accessCode);
-      status('Access code copied. Share it privately with the student.');
-    });
   };
 
   $('exForm').onsubmit = event => {

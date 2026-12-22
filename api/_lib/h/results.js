@@ -1,63 +1,90 @@
-import { timingSafeEqual } from 'node:crypto';
-import { authUser, body, dbGet } from '../fb.js';
+import { createHash, randomBytes } from 'node:crypto';
+import { requireAdmin } from '../admin.js';
+import { dbGet, dbUpdateIfCurrent, readJson, send } from '../core.js';
+import { validateResults } from '../../../exam-result-data.js';
 
-const notFound = { ok: false, error: 'Check your roll details and access code. The result may still be awaiting publication.' };
+class ResultInputError extends Error {}
 
-function roll(value) {
-  if (typeof value !== 'string' && !Number.isSafeInteger(value)) return '';
-  const text = String(value).trim().replace(/[०-९]/g, digit => String(digit.charCodeAt(0) - 0x966));
-  return /^\d{1,16}$/.test(text) ? text : '';
-}
-
-function matchesCode(expected, input) {
-  if (!expected) return true;
-  const code = typeof input === 'string' ? input.trim().toUpperCase() : '';
-  return /^[0-9A-F]{16}$/.test(code) && /^[0-9A-F]{16}$/.test(expected) &&
-    timingSafeEqual(Buffer.from(code, 'hex'), Buffer.from(expected, 'hex'));
-}
-
-function studentResult(record) {
-  const fields = ['school', 'exam', 'studentName', 'fatherName', 'className', 'rollCode', 'rollNumber',
-    'uniqueId', 'registrationNumber', 'full', 'total', 'percentage', 'division', 'note'];
-  const subjectFields = ['name', 'full', 'pass', 'theory', 'practical', 'total'];
-  const pick = (source, keys) => Object.fromEntries(keys.map(key => [key, source[key]]));
-  return { ...pick(record, fields), subjects: record.subjects.map(s => pick(s, subjectFields)) };
-}
-
-export function createHandler({ authenticate = authUser, get = dbGet } = {}) {
-  const limits = new Map();
-  return async function handler(req, res) {
-    res.setHeader('Cache-Control', 'no-store');
-    if (req.method !== 'POST') {
-      res.setHeader('Allow', 'POST');
-      return res.status(405).json({ ok: false, error: 'Method not allowed' });
-    }
+function buildUpdate(body) {
+  if (body.action === 'save') {
+    let results;
     try {
-      const user = await authenticate(req, res);
-      if (!user) return;
-      const request = body(req);
-      const code = roll(request.rollCode);
-      const number = roll(request.rollNumber);
-      if (!code || !number) return res.status(400).json({ ok: false, error: 'Enter valid roll code and roll number.' });
-
-      const now = Date.now();
-      for (const [key, entry] of limits) if (entry.until <= now) limits.delete(key);
-      const attempts = limits.get(user.uid) || { count: 0, until: now + 600000 };
-      if (attempts.count >= 15) {
-        const seconds = Math.ceil((attempts.until - now) / 1000);
-        res.setHeader('Retry-After', String(seconds));
-        return res.status(429).json({ ok: false, error: `Too many searches. Try again in ${Math.ceil(seconds / 60)} minute(s).` });
-      }
-      attempts.count += 1;
-      limits.set(user.uid, attempts);
-
-      const result = await get('examResults/' + code + '_' + number);
-      if (!result || result.published !== true || !Array.isArray(result.subjects) || !result.subjects.length ||
-          !matchesCode(result.accessCode, request.accessCode)) return res.status(404).json(notFound);
-      return res.status(200).json({ ok: true, result: studentResult(result) });
+      results = validateResults(body.results);
     } catch (error) {
-      console.error('Exam result lookup failed', error);
-      return res.status(502).json({ ok: false, error: 'Unable to load the result right now. Please try again.' });
+      throw new ResultInputError(error.message);
+    }
+    return existing => {
+      for (const result of results) {
+        const previous = existing[result.key];
+        if (previous?.exam && previous.exam.trim().normalize().toLowerCase() !== result.exam.normalize().toLowerCase()) {
+          throw new ResultInputError(`Roll ${result.rollCode}/${result.rollNumber} already has a result for "${previous.exam}".`);
+        }
+        if (previous?.studentName && previous.studentName.trim().normalize().toLowerCase() !== result.studentName.normalize().toLowerCase()
+            && body.allowNameCorrection !== true) {
+          throw new ResultInputError(`Roll ${result.rollCode}/${result.rollNumber} is assigned to "${previous.studentName}". Open Edit to correct the name.`);
+        }
+        const id = createHash('sha256').update(result.key).digest('hex').slice(0, 20).toUpperCase();
+        existing[result.key] = {
+          ...previous,
+          ...result,
+          school: previous?.school || 'Swami Vivekanand Study Point',
+          uniqueId: previous?.uniqueId || 'SVSP-' + id,
+          registrationNumber: previous?.registrationNumber || 'REG-' + id,
+          accessCode: previous?.accessCode || (previous?.published === true ? null : randomBytes(8).toString('hex').toUpperCase()),
+          published: previous?.published === true,
+          updatedAt: Date.now(),
+        };
+      }
+      return results.length;
+    };
+  }
+
+  if (!['publish', 'unpublish', 'delete'].includes(body.action)) throw new ResultInputError('Unknown action');
+  if (!Array.isArray(body.keys) || !body.keys.length || body.keys.length > 100) {
+    throw new ResultInputError('Select 1–100 results');
+  }
+  const keys = [...new Set(body.keys)];
+  if (keys.some(key => typeof key !== 'string' || !/^\d{1,16}_\d{1,16}$/.test(key))) {
+    throw new ResultInputError('Invalid roll code or number');
+  }
+  return existing => {
+    for (const key of keys) {
+      if (!existing[key]?.studentName || !existing[key]?.subjects?.length) {
+        throw new ResultInputError('A selected result no longer exists. Refresh and select it again.');
+      }
+      if (body.action === 'delete') delete existing[key];
+      else existing[key] = { ...existing[key], published: body.action === 'publish', updatedAt: Date.now() };
+    }
+    return keys.length;
+  };
+}
+
+export function createHandler({ authorize = requireAdmin, get = dbGet, update = dbUpdateIfCurrent } = {}) {
+  return async function handler(req, res) {
+    try {
+      if (!await authorize(req, res)) return;
+      if (req.method === 'GET') {
+        const records = Object.values(await get('examResults') || {}).filter(result => result?.studentName);
+        return send(res, 200, { ok: true, results: records });
+      }
+      if (req.method !== 'POST') {
+        res.setHeader('Allow', 'GET, POST');
+        return send(res, 405, { ok: false, error: 'Method not allowed' });
+      }
+
+      const change = buildUpdate(await readJson(req));
+      let count;
+      const saved = await update('examResults', value => {
+        const records = { ...value };
+        count = change(records);
+        return records;
+      });
+      if (!saved) return send(res, 409, { ok: false, error: 'Results changed in another request. Refresh and try again.' });
+      return send(res, 200, { ok: true, count });
+    } catch (error) {
+      if (error instanceof ResultInputError) return send(res, 400, { ok: false, error: error.message });
+      console.error('Exam results admin request failed', error);
+      return send(res, 502, { ok: false, error: 'Results could not be updated. Check the current status and try again.' });
     }
   };
 }

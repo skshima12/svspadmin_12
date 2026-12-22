@@ -1,50 +1,79 @@
-/* Swami Vivekananda Study Point ADMIN configuration  —  NO secrets in this file.
-   Firebase web config comes from Vercel Environment Variables through /api/config.
-   Admin rights come from the server login (HttpOnly cookie) + a Firebase custom token (claim admin:true). */
+/* Swami Vivekananda Study Point configuration  —  NO secrets in this file.
+   The Firebase web config comes from Vercel Environment Variables through /api/config (only this site's own pages can read it).
+   Courses/PDFs live in a second database that the browser never touches: the server (/api/data) reads it for signed-in users. */
 const firebaseConfig = window.__SK_CONFIG || {};
 const SK_READY = !!(firebaseConfig.databaseURL && firebaseConfig.apiKey);
+
+// Watchdog: Firebase SDK (gstatic.com) load na ho / env set na ho to user ko saaf message dikhao.
 (function () {
   function banner(msg, reload) {
     if (document.getElementById("skWarn") || !document.body) return;
-    var b = document.createElement("div"); b.id = "skWarn";
-    b.setAttribute("style", "position:fixed;left:10px;right:10px;bottom:14px;max-width:480px;margin:0 auto;background:#1c2136;color:#fff;padding:14px 16px;border-radius:12px;font:600 13px/1.5 system-ui,sans-serif;z-index:9999");
+    var b = document.createElement("div");
+    b.id = "skWarn";
+    b.setAttribute("style", "position:fixed;left:10px;right:10px;bottom:14px;max-width:480px;margin:0 auto;background:#1c2136;color:#fff;padding:14px 16px;border-radius:12px;font:600 13px/1.5 system-ui,sans-serif;z-index:9999;box-shadow:0 10px 30px rgba(0,0,0,.4)");
     b.innerHTML = msg + (reload ? '<br><button type="button" style="margin-top:8px;border:0;border-radius:8px;padding:8px 14px;font-weight:700;background:#5b6cf0;color:#fff" onclick="location.reload()">🔄 Reload</button>' : "");
     document.body.appendChild(b);
   }
   window.addEventListener("load", function () {
-    if (window.__SK_DENIED) return banner("🚫 This network is not allowed.", false);
-    if (!SK_READY) return banner("⚙️ Not configured: add the FIREBASE_* environment variables in Vercel and redeploy.", false);
-    setTimeout(function () { if (typeof firebase === "undefined") banner("⚠️ Could not load Firebase. Check your internet / VPN / ad-blocker.", true); }, 6000);
+    if (!SK_READY) return banner("⚙️ The site is not configured yet (Firebase environment variables are missing).", true);
+    setTimeout(function () {
+      if (typeof firebase === "undefined") banner("⚠️ The site could not load (could not connect to Firebase). Check your internet connection, or turn off any VPN, ad-blocker or firewall and try again.", true);
+    }, 6000);
   });
 })();
+
+// Firebase starts on DOMContentLoaded (the SDK scripts are deferred). testDb is kept as an alias of db.
 let db = null, testDb = null, skAuth = null;
-window.skToken = async function () { return ""; }; // admin uses the cookie session, not a user token
+let _authRes; window.skAuthReady = new Promise(function (r) { _authRes = r; });
+setTimeout(function () { _authRes(); }, 7000);
 function initFirebase() {
   try {
     if (!SK_READY || typeof firebase === "undefined") return;
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     skAuth = firebase.auth();
-    skAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(function () {});
-    db = firebase.database(); testDb = db;
+    // NOTE: persistence is left at Firebase's default (IndexedDB, falling back to localStorage) = the user stays signed in
+    // for good. Forcing a single mode made the login vanish in some in-app browsers (Telegram / old WebView).
+    db = firebase.database();
+    testDb = db;
+    skAuth.onAuthStateChanged(function (u) {
+      if (u) { try { localStorage.setItem("sk_user_id", u.uid); } catch (e) {} }
+      else if (localStorage.getItem("sk_logged_in") === "1" && !/(login|signup)\.html$/.test(location.pathname)) {
+        // Firebase says "nobody signed in". Double-check after a moment (never log out on a momentary blip).
+        setTimeout(function () {
+          if (skAuth.currentUser || localStorage.getItem("sk_logged_in") !== "1") return;
+          logoutSession();
+          const fromResult = location.pathname.endsWith("/exam-result.html");
+          location.replace(fromResult ? "login.html?from=result" : "login.html");
+        }, 2500);
+      }
+      _authRes();
+    });
   } catch (e) { console.warn("Firebase init failed:", e); }
 }
+// Fresh Firebase ID token for /api/* calls ("" if nobody is signed in)
+window.skToken = async function () {
+  await window.skAuthReady;
+  try { return skAuth && skAuth.currentUser ? await skAuth.currentUser.getIdToken() : ""; } catch (e) { return ""; }
+};
 document.addEventListener("DOMContentLoaded", initFirebase);
 
 const APP_LOGO = "icons/icon-192.png";
 const LOGO_SM = "icons/logo-96.png";
-const INSTAGRAM_URL = "";
-const TELEGRAM_URL = "";
-const WHATSAPP_NUMBER = "";
-const WHATSAPP_TEXT = "HELLO SIR";
-const WHATSAPP_CHANNEL = "";
-const TELEGRAM_GROUP = "";
 
 const DEFAULT_BATCHES = {};
 
 const CATEGORIES = {science:"Science",math:"Mathematics",hindi:"Hindi",sanskrit:"Sanskrit",sst:"Social Studies"};
 const CATEGORY_ICONS = {science:"🔬",math:"📐",hindi:"📝",sanskrit:"🕉️",sst:"🌍"};
+// Categories (with subcategories) of a course: the ones the admin created (batch.cats), otherwise the old fixed subjects above.
+function catsOf(b){
+  if(b&&(b.catsCustom===true||(b.cats&&typeof b.cats==="object"&&Object.keys(b.cats).length))){
+    const o=b.cats&&!Array.isArray(b.cats)?b.cats:{},byOrder=(p,q)=>(p.order-q.order)||String(p.name).localeCompare(String(q.name));
+    return Object.keys(o).filter(k=>o[k]&&o[k].name).map(k=>{const v=o[k],s=v.subs&&!Array.isArray(v.subs)?v.subs:{};
+      return {id:k,name:v.name,icon:v.icon||"📖",order:v.order||0,subs:Object.keys(s).filter(x=>s[x]&&s[x].name).map(x=>({id:x,name:s[x].name,order:s[x].order||0})).sort(byOrder)}}).sort(byOrder);
+  }
+  return Object.keys(CATEGORIES).map(k=>({id:k,name:CATEGORIES[k],icon:CATEGORY_ICONS[k]||"📖",order:0,subs:[]}));
+}
 
-const TELEGRAM_GROUP_10 = TELEGRAM_GROUP;
 function getCategory(){ return "10"; }
 function setCategory(){ /* Class 12th removed — only 10th is available now */ }
 function categoryLabel(){ return "10th"; }
@@ -66,7 +95,6 @@ function getUserId(){
 }
 function getUserName(){ return localStorage.getItem("sk_user_name")||""; }
 function getUserLoginId(){ return localStorage.getItem("sk_login_id")||""; }
-const SESSION_DAYS=30;
 function setSession(loginId,name){
   localStorage.setItem("sk_login_id",loginId);
   localStorage.setItem("sk_user_name",name||loginId);
@@ -79,13 +107,24 @@ function logoutSession(){
   try{Object.keys(localStorage).filter(k=>/^skc|^sk_enr_/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
   try{if(skAuth)skAuth.signOut()}catch(e){}
 }
+// Login is permanent: the user logs in ONCE and stays logged in until they press Logout (or the admin blocks / deletes them).
 function isLoggedIn(){
-  if(localStorage.getItem("sk_logged_in")!=="1"||!getUserName())return false;
-  const at=+localStorage.getItem("sk_login_at")||0;
-  if(!at){localStorage.setItem("sk_login_at",String(Date.now()));return true} // old sessions: start the 30-day clock now
-  if(Date.now()-at>SESSION_DAYS*864e5){logoutSession();return false}
-  return true;
+  return localStorage.getItem("sk_logged_in")==="1"&&!!getUserName();
 }
+// If the saved flags were lost (browser cleaned localStorage) but Firebase still remembers the user -> sign in silently.
+window.skRestoreSession=async function(){
+  try{
+    await window.skAuthReady;
+    const u=skAuth&&skAuth.currentUser;
+    if(!u||!testDb)return false;
+    if(!u.providerData.some(function(p){return p.providerId==="password"}))return false; // Google step of a new signup, not finished yet
+    const acc=(await withTimeout(testDb.ref("accounts/"+u.uid).once("value"),8000)).val();
+    if(!acc)return false;
+    setSession(acc.email||u.email,acc.name||u.displayName||u.email);
+    try{localStorage.setItem("sk_user_id",u.uid)}catch(e){}
+    return true;
+  }catch(e){return false}
+};
 
 /* ---------- password security ---------- */
 // New accounts: salted PBKDF2-SHA256 (per-user random salt). Old SHA-256 accounts still log in and are upgraded automatically.
@@ -105,7 +144,7 @@ async function checkPassword(pw,acc){
   if(acc&&acc.algo==="pbkdf2-sha256"&&acc.salt)return{ok:safeEq(await pbkdf2(pw,acc.salt,acc.iter||PW_ITER),acc.passwordHash),legacy:false};
   return{ok:safeEq(await hashPassword(pw),acc&&acc.passwordHash),legacy:true};
 }
-const COMMON_PW=["123456","1234567","12345678","123456789","password","qwerty","111111","000000","abc123","iloveyou","123123","password1","skeducation"];
+const COMMON_PW=["123456","1234567","12345678","123456789","password","qwerty","111111","000000","abc123","iloveyou","123123","password1","svspstudent"];
 /* User ID: anything is allowed (letters, digits, symbols, any language) except spaces. 4-24 characters. */
 function idIssue(id){
   id=String(id==null?"":id);
@@ -164,19 +203,22 @@ function toast(msg,type="ok"){
 }
 async function apiPost(url,body){
   try{
-    const r=await fetch(url,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json","X-Requested-With":"sk-admin"},credentials:"same-origin",body:JSON.stringify(body)});
+    const h={"Content-Type":"application/json"},t=window.skToken?await window.skToken():"";
+    if(t)h.Authorization="Bearer "+t;
+    const r=await fetch(url,{method:"POST",keepalive:true,headers:h,body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
     return Object.assign({status:r.status},j);
-  }catch(e){return {ok:false,status:0}}
+  }catch(e){console.warn("API unavailable:",e);return {ok:false,status:0}}
 }
 // Signup/login fail hone par user ko asli wajah (slow network / permission) batane ke liye
 function authFailMsg(err){
   const m=String(err&&err.message||err||"")+" "+String(err&&err.code||"");
-  if(/timed out/i.test(m))return "⏳ The network or server is slow. Please try again in a little while.";
+  if(/timed out|network-request-failed|aborted/i.test(m))return "⏳ The network or server is slow. Please try again in a little while.";
   if(/permission[_ ]denied/i.test(m))return "🔒 The server did not allow this. Ask the admin to create an ID and password for you.";
   if(!navigator.onLine)return "📵 No internet. Check your connection.";
   return "";
 }
+async function authFailMsgAsync(err){return authFailMsg(err)}
 function notifyTelegram(type,payload){return apiPost("/api/telegram",{type,...payload});}
 function isImageUrl(url){return /\.(png|jpe?g|gif|webp|bmp)(\?.*)?$/i.test(url||"")||/ibb\.co|imgbb\.com/i.test(url||"");}
 
@@ -187,6 +229,7 @@ async function registerUser(force){
   if(!force&&dayDone&&Date.now()-last<600000)return;
   if(!testDb)return;
   localStorage.setItem("sk_reg_t",String(Date.now())); // set first so parallel calls don't double write
+  try{if(window.skPing)setTimeout(function(){skPing("active")},1500)}catch(e){}
   try{
     const uid=getUserId(),upd={lastSeen:new Date().toISOString()};
     upd["days/"+today]=1; // daily activity log used by Admin > Daily Activity
@@ -196,35 +239,43 @@ async function registerUser(force){
 }
 async function isBlocked(){
   const uid=getUserId();
+  if(!testDb||!uid)return false;
   const [a,b]=await Promise.all([
     withTimeout(testDb.ref("users/"+uid+"/blocked").once("value")),
     withTimeout(testDb.ref("blocked_users/"+uid).once("value"))
   ]);
   return a.val()===true||b.val()===true;
 }
+let _wbTry=0;
 function watchBlocked(){
+  if(window._wbOn)return;
   const uid=getUserId();
+  // Firebase SDK may still be loading (slow network / old phone): wait for it instead of crashing on a null database
+  if(!testDb||!uid){if(++_wbTry<40)setTimeout(watchBlocked,1500);return}
+  window._wbOn=true;
   ["users/"+uid+"/blocked","blocked_users/"+uid].forEach(path=>{
-    testDb.ref(path).on("value",s=>{
-      if(s.val()===true){
-        logoutSession();
-        alert("🚫 The admin has blocked your account.");
-        location.href="signup.html";
-      }
-    });
+    try{
+      testDb.ref(path).on("value",s=>{
+        if(s.val()===true){
+          logoutSession();
+          alert("🚫 The admin has blocked your account.");
+          location.href="signup.html";
+        }
+      },()=>{});
+    }catch(e){}
   });
 }
 function loadBatches(onUpdate){
   // Cache first (instant), fresh data in background. onUpdate(data) fires only if data changed.
   return SKData.batches(function(d,fromCache){ window.BATCHES=d; if(!fromCache&&onUpdate)onUpdate(d); })
     .then(function(d){window.BATCHES=d;return d})
-    .catch(function(err){console.warn("Courses unavailable, using defaults:",err);window.BATCHES=DEFAULT_BATCHES;return DEFAULT_BATCHES});
+    .catch(function(err){console.warn("Courses unavailable:",err);window.BATCHES=DEFAULT_BATCHES;return DEFAULT_BATCHES});
 }
 function _maint(){return fetch("/api/maint",{cache:"no-store"}).then(r=>r.json())}
 function loadMaintenance(){return _maint().then(j=>({enabled:!!j.enabled,reason:j.reason||""})).catch(()=>({enabled:false}));}
 function saveEnrollment(batchId,batch,kind){
   const uid=getUserId(),now=new Date().toISOString(),cat=getCategory()||"10";
-  return withTimeout(testDb.ref(`enrollments/${uid}/${cat}_${batchId}`).set({batchId,category:cat,name:batch.name,icon:batch.icon,image:batch.image,type:kind||"enroll",status:"enrolled",createdAt:now}));
+  return withTimeout(testDb.ref(`enrollments/${uid}/${cat}_${batchId}`).set({batchId,category:cat,name:batch.name||"Course",icon:batch.icon||null,image:batch.image||null,type:kind||"enroll",status:"enrolled",createdAt:now}));
 }
 function shareUrl(){return _maint().then(j=>j.domain||location.origin).catch(()=>location.origin);}
 

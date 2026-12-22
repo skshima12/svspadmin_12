@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Login - Swami Vivekananda Study Point</title><meta name="theme-color" content="#0B0E15"><meta name="description" content="Swami Vivekananda Study Point - free study material, courses and support chat."><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+<script src="/api/config"></script><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script><script src="config.js"></script>
+<style>
+.login-theme{position:fixed;right:15px;top:15px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(127,127,127,.35);background:var(--surface,#111827);color:var(--text,#fff);font-size:18px}
+.switch-link{display:block;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.switch-link a{color:var(--brand1,#5b55e8);font-weight:700;text-decoration:none}
+</style><link rel="stylesheet" href="svsp-ui.css">
+</head>
+<body><button class="login-theme" id="themeBtn" type="button">☀️</button>
+<div class="login-page sk-login"><div class="login-card"><div class="login-kicker">SVSP <span>STUDENT PORTAL</span></div>
+<img src="icons/icon-192.png" width="96" height="96" alt="Swami Vivekananda Study Point">
+<h1>Swami Vivekananda Study Point</h1><form id="loginForm">
+<div class="field"><label>Gmail</label><input id="loginId" type="email" required autocomplete="username" placeholder="yourname@gmail.com" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+<div class="field"><label>Password</label><div class="pw-wrap"><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Password" maxlength="128"><button type="button" class="pw-eye" id="pwEye" aria-label="Show password"></button></div></div>
+<button class="primary" type="submit" id="loginBtn">Login</button>
+<span class="switch-link"><a href="#" id="forgot">Forgot password?</a></span>
+</form>
+<span class="switch-link">New user? <a href="signup.html">Create an account</a></span>
+</div></div><div id="toast"></div>
+<script src="nav.js" defer></script><script>
+document.addEventListener("DOMContentLoaded",function(){
+themeInit();
+const themeBtn=document.getElementById("themeBtn");
+function syncTheme(){themeBtn.textContent=document.documentElement.dataset.theme==="dark"?"☀️":"🌙"}
+syncTheme();themeBtn.onclick=()=>{toggleTheme();syncTheme()};
+const returnToResult = new URLSearchParams(location.search).get("from") === "result";
+const entryDestination = returnToResult ? "exam-result.html" : "index.html";
+if(returnToResult){
+  const switchLink=document.querySelector(".switch-link a");
+  if(switchLink) switchLink.href += "?from=result";
+}
+if(isLoggedIn()) location.replace(entryDestination);
+else if(window.skRestoreSession) skRestoreSession().then(ok=>{if(ok)location.replace(entryDestination)});
+const $=id=>document.getElementById(id);
+const eye=$("pwEye"),pi=$("loginPassword");
+eye.innerHTML=icon("eye",18);eye.onclick=()=>{const h=pi.type==="password";pi.type=h?"text":"password";eye.innerHTML=icon(h?"eyeoff":"eye",18)};
+const waitAuth=async()=>{for(let i=0;i<50&&!skAuth;i++)await new Promise(r=>setTimeout(r,100));return !!skAuth};
+
+$("forgot").onclick=async e=>{
+  e.preventDefault();
+  const mail=$("loginId").value.trim().toLowerCase();
+  if(!mail){toast("Enter your Gmail first, then tap Forgot password.","error");return}
+  if(!await waitAuth())return;
+  try{await skAuth.sendPasswordResetEmail(mail)}catch(x){}
+  toast("📧 If this Gmail is registered, a password reset link has been sent.","ok",6000);
+};
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const mail=$("loginId").value.trim().toLowerCase(),pw=pi.value;
+  if(!mail||!pw)return;
+  if(!await waitAuth()){toast("⚠️ Could not connect. Check internet and reload.","error");return}
+  const btn=$("loginBtn");btn.disabled=true;btn.textContent="Checking...";
+  let stage="sign-in";
+  try{
+    const cred=await skAuth.signInWithEmailAndPassword(mail,pw);
+    const u=cred.user;
+    stage="read-account";
+    const acc=(await withTimeout(testDb.ref("accounts/"+u.uid).once("value"),8000)).val();
+    if(!acc){await skAuth.signOut();throw new Error("NOACC")}   // Google-only / unregistered user
+    setSession(acc.email||mail,acc.name||u.displayName||mail);
+    localStorage.setItem("sk_user_id",u.uid);
+    try{apiPost("/api/session-ping",{kind:"login"}).catch(function(){})}catch(x){}
+    stage="block-check";
+    try{if(await isBlocked()){logoutSession();throw new Error("BLOCKED")}}catch(x){if(x.message==="BLOCKED")throw x}
+    location.replace(entryDestination);
+  }catch(err){
+    const c=err&&err.code||"";
+    try{localStorage.removeItem("sk_logged_in")}catch(x){}
+    const bad=/wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(c);
+    if(!bad&&err.message!=="BLOCKED"&&err.message!=="NOACC"&&c!=="auth/too-many-requests"){
+      const ex=new Error("Login failed at "+stage+": "+(err&&err.message||err));ex.code=c;
+      try{saveWebsiteError(ex,"login","login.html")}catch(e2){}
+    }
+    toast(err.message==="BLOCKED"?"🚫 Your account is blocked.":
+      err.message==="NOACC"?"❌ This Gmail is not registered yet. Please sign up first.":
+      bad?"❌ Wrong Gmail or Password.":
+      c==="auth/too-many-requests"?"⏳ Too many attempts. Please try again after some time.":
+      c==="auth/user-disabled"?"🚫 Your account is blocked.":
+      ((await authFailMsgAsync(err))||"❌ Could not log in."),"error");
+    btn.disabled=false;btn.textContent="Login";
+  }
+});
+});
+</script></body></html>

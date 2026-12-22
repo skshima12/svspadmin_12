@@ -1,0 +1,130 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sign Up - Swami Vivekananda Study Point</title><meta name="theme-color" content="#0B0E15"><meta name="description" content="Swami Vivekananda Study Point - free study material, courses and support chat."><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+<script src="/api/config"></script><script src="tg.js"></script><script src="data.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script><script src="config.js"></script>
+<style>
+.login-theme{position:fixed;right:15px;top:15px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(127,127,127,.35);background:var(--surface,#111827);color:var(--text,#fff);font-size:18px}
+.switch-link{display:block;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.switch-link a{color:var(--brand1,#5b55e8);font-weight:700;text-decoration:none}
+</style><link rel="stylesheet" href="svsp-ui.css">
+</head>
+<body><button class="login-theme" id="themeBtn" type="button">☀️</button>
+<div class="login-page sk-login"><div class="login-card"><div class="login-kicker">SVSP <span>STUDENT PORTAL</span></div>
+<img src="icons/icon-192.png" width="96" height="96" alt="Swami Vivekananda Study Point">
+<h1>Swami Vivekananda Study Point</h1>
+<div id="stepGoogle">
+<button class="primary" type="button" id="gBtn" style="display:flex;align-items:center;justify-content:center;gap:10px">
+<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6-6C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>
+Sign up with Google</button>
+<span class="switch-link">Already have an account? <a href="login.html">Login here</a></span>
+</div>
+
+<form id="signupForm" style="display:none">
+<div class="field"><label>Gmail</label><input id="suMail" readonly></div>
+<div class="field"><label>Name</label><input id="suName" required autocomplete="name" placeholder="Your name" maxlength="40"></div>
+<div class="field"><label>Create Password</label><div class="pw-wrap"><input id="suPassword" type="password" required autocomplete="new-password" maxlength="128" placeholder="6+ characters, letters and numbers"><button type="button" class="pw-eye" id="pwEye" aria-label="Show password"></button></div><div class="pw-meter" id="pwMeter" data-s="0"><i></i><i></i><i></i><i></i></div></div>
+<div class="field"><label>Confirm Password</label><input id="suConfirm" type="password" required autocomplete="new-password" placeholder="Confirm password"></div>
+<button class="primary" type="submit" id="signupBtn">Create Account</button>
+<span class="switch-link"><a href="#" id="otherAcc">Use a different Google account</a></span>
+</form>
+</div></div><div id="toast"></div>
+<script src="nav.js" defer></script><script>
+document.addEventListener("DOMContentLoaded",function(){
+themeInit();
+const themeBtn=document.getElementById("themeBtn");
+function syncTheme(){themeBtn.textContent=document.documentElement.dataset.theme==="dark"?"☀️":"🌙"}
+syncTheme();themeBtn.onclick=()=>{toggleTheme();syncTheme()};
+const returnToResult = new URLSearchParams(location.search).get("from") === "result";
+const entryDestination = returnToResult ? "exam-result.html" : "index.html";
+if(returnToResult){
+  const switchLink=document.querySelector(".switch-link a");
+  if(switchLink) switchLink.href += "?from=result";
+}
+if(isLoggedIn()) location.replace(entryDestination);
+else if(window.skRestoreSession) skRestoreSession().then(ok=>{if(ok)location.replace(entryDestination)});
+const $=id=>document.getElementById(id);
+const eye=$("pwEye"),pi=$("suPassword");
+eye.innerHTML=icon("eye",18);eye.onclick=()=>{const h=pi.type==="password";pi.type=h?"text":"password";eye.innerHTML=icon(h?"eyeoff":"eye",18)};
+pi.addEventListener("input",()=>$("pwMeter").dataset.s=passwordStrength(pi.value));
+
+let gUser=null;
+function showForm(u){gUser=u;$("suMail").value=u.email||"";if(u.displayName&&!$("suName").value)$("suName").value=u.displayName.slice(0,40);$("stepGoogle").style.display="none";$("signupForm").style.display="block"}
+function showGoogle(){gUser=null;$("signupForm").style.display="none";$("stepGoogle").style.display="block"}
+
+// a Google account that already finished registration -> send to login
+async function afterGoogle(u){
+  let done=false;
+  try{done=(await withTimeout(testDb.ref("accounts/"+u.uid).once("value"),8000)).exists()}catch(e){}
+  if(done){await skAuth.signOut();toast("✅ This Gmail is already registered. Please login.","ok");setTimeout(()=>location.replace(returnToResult ? "login.html?from=result" : "login.html"),1400);return}
+  showForm(u);
+}
+const waitAuth=async()=>{for(let i=0;i<50&&!skAuth;i++)await new Promise(r=>setTimeout(r,100));return !!skAuth};
+
+$("gBtn").onclick=async()=>{
+  if(!await waitAuth()){toast("⚠️ Could not connect. Check internet and reload.","error");return}
+  const b=$("gBtn");b.disabled=true;
+  try{
+    const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:"select_account"});
+    const r=await skAuth.signInWithPopup(prov);
+    await afterGoogle(r.user);
+  }catch(err){
+    if(err&&(err.code==="auth/popup-blocked"||err.code==="auth/operation-not-supported-in-this-environment")){
+      try{const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:"select_account"});await skAuth.signInWithRedirect(prov);return}catch(e2){}
+    }
+    if(!err||err.code!=="auth/popup-closed-by-user"&&err.code!=="auth/cancelled-popup-request")toast("❌ Google sign-in failed"+(err&&err.code?" ("+err.code.replace("auth/","")+")":"")+". Try again.","error");
+  }finally{b.disabled=false}
+};
+// coming back from a redirect-style Google sign-in
+waitAuth().then(async ok=>{if(!ok)return;try{const r=await skAuth.getRedirectResult();if(r&&r.user)await afterGoogle(r.user)}catch(e){}});
+
+$("otherAcc").onclick=async e=>{e.preventDefault();try{await skAuth.signOut()}catch(x){}showGoogle()};
+
+$("signupForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const u=gUser||(skAuth&&skAuth.currentUser);if(!u){showGoogle();return}
+  const name=$("suName").value.trim().replace(/\s+/g," ");
+  const pw=pi.value,confirm=$("suConfirm").value;
+  if(!name){toast("❌ Please enter your name.","error");return}
+  if(pw!==confirm){toast("❌ Passwords do not match.","error");return}
+  const issue=passwordIssue(pw,u.email,name);if(issue){toast("❌ "+issue,"error");return}
+  const btn=$("signupBtn");btn.disabled=true;btn.textContent="Creating...";
+  let stage="set-password";
+  try{
+    // 1) attach Gmail + password to this Google account (so the same Gmail + password works for login later)
+    if(!u.providerData.some(p=>p.providerId==="password")){
+      await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw));
+    }else{
+      await u.updatePassword(pw);
+    }
+    try{await u.updateProfile({displayName:name})}catch(x){}
+    // 2) server saves the account + user record and sends the welcome email
+    stage="register";
+    const tok=await u.getIdToken(true);
+    const r=await fetch("/api/register",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({name})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw new Error(j.error||("register "+r.status));
+    setSession(u.email,name);
+    try{apiPost("/api/session-ping",{kind:"login"}).catch(function(){})}catch(x){}
+    localStorage.setItem("sk_user_id",u.uid);
+    stage="block-check";
+    try{if(await isBlocked()){logoutSession();throw new Error("BLOCKED")}}catch(x){if(x.message==="BLOCKED")throw x}
+    location.replace(entryDestination);
+  }catch(err){
+    const c=err&&err.code||"";
+    if(err.message!=="BLOCKED"&&!/weak-password|requires-recent-login|credential-already-in-use|email-already-in-use/.test(c)){
+      const ex=new Error("Signup failed at "+stage+": "+(err&&err.message||err));ex.code=c;
+      try{saveWebsiteError(ex,"signup","signup.html")}catch(e2){}
+    }
+    if(err.message!=="BLOCKED")try{localStorage.removeItem("sk_logged_in")}catch(x){}
+    const msg=err.message==="BLOCKED"?"🚫 Your account is blocked.":
+      c==="auth/weak-password"?"❌ Password is too weak (minimum 6 characters).":
+      c==="auth/requires-recent-login"?"⏳ Please tap \"Sign up with Google\" again, then create your password.":
+      /credential-already-in-use|email-already-in-use/.test(c)?"❌ This Gmail already has a password. Please login.":
+      (await authFailMsgAsync(err))||"❌ Could not create the account. Please try again.";
+    toast(msg,"error");
+    if(c==="auth/requires-recent-login"){try{await skAuth.signOut()}catch(x){}showGoogle()}
+    btn.disabled=false;btn.textContent="Create Account";
+  }
+});
+});
+</script></body></html>

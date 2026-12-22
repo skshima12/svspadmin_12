@@ -43,17 +43,29 @@ export function customToken(uid, claims) {
 }
 
 /* ---------------- Realtime Database (REST, service account) ---------------- */
-async function dbReq(method, path, body, qs, src = 'site') {
+async function dbReq(method, path, body, qs, src = 'site', options = {}) {
   const base = databaseUrl(src);
   const r = await fetch(base + '/' + path + '.json' + (qs ? '?' + qs : ''), {
     method,
-    headers: Object.assign({ Authorization: 'Bearer ' + await accessToken(src) }, body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    headers: Object.assign({ Authorization: 'Bearer ' + await accessToken(src) }, body !== undefined ? { 'Content-Type': 'application/json' } : {}, options.headers),
     body: body !== undefined ? JSON.stringify(body) : undefined
   });
   const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+  if (options.conflict && r.status === 412) return false;
   if (!r.ok) throw new Error('DB ' + src + ' ' + method + ' ' + path + ' ' + r.status);
-  return j;
+  return options.etag ? { value: j, etag: r.headers.get('etag') } : j;
 }
+export async function dbUpdateIfCurrent(path, update) {
+  const { value, etag } = await dbReq('GET', path, undefined, undefined, 'site', {
+    etag: true, headers: { 'X-Firebase-ETag': 'true' },
+  });
+  if (!etag) throw new Error('Database did not return a version');
+  const saved = await dbReq('PUT', path, update(value), undefined, 'site', {
+    conflict: true, headers: { 'if-match': etag },
+  });
+  return saved !== false;
+}
+
 export const dbGet = (p, qs) => dbReq('GET', p, undefined, qs);
 export const dbSet = (p, v) => dbReq('PUT', p, v);
 export const dbPatch = (p, v) => dbReq('PATCH', p, v);
